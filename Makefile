@@ -1,4 +1,5 @@
 PYTHON_TEST_COMMAND=pytest
+RUN=uv run --no-sync
 ifeq ($(OS),Windows_NT)
 	OPEN_FILE_COMMAND=start
 	DEL_COMMAND=del
@@ -10,54 +11,47 @@ endif
 
 # Install
 
-upgrade-pip:
-	pip install --upgrade pip
-
-install-ci: upgrade-pip
-	pip install poetry==1.8.3
-	poetry config virtualenvs.create false
-
 install-test:
-	poetry install --all-extras --only main --only test
+	uv sync --frozen --all-extras --no-default-groups --group test
 
 install-lint:
-	poetry install --only lint
+	uv sync --frozen --no-install-project --only-group lint
 
-install-dev: upgrade-pip
-	poetry install --all-extras --without video
-	pre-commit install
+install-dev:
+	uv sync --all-extras
+	uv run pre-commit install
 
 install-video:
 	sudo apt-get update
 	sudo apt-get install ffmpeg pkg-config libcairo2-dev libpango1.0-dev --fix-missing
-	poetry install --only video
+	uv sync --frozen --no-default-groups --group video
 
 install: lock-check install-dev lint cover
 
-# Poetry
+# uv
 
 lock:
-	poetry lock --no-update
+	uv lock
 
 lock-check:
-	poetry check --lock
+	uv lock --check
 
 # Test
 
 test:
-	python -m $(PYTHON_TEST_COMMAND)
+	$(RUN) python -m $(PYTHON_TEST_COMMAND)
 
 test-fast:
-	python -m $(PYTHON_TEST_COMMAND) -m "not slow"
+	$(RUN) python -m $(PYTHON_TEST_COMMAND) -m "not slow"
 
 cover-base:
-	coverage run -m $(PYTHON_TEST_COMMAND)
+	$(RUN) coverage run -m $(PYTHON_TEST_COMMAND)
 
 cover-xml: cover-base
-	coverage xml
+	$(RUN) coverage xml
 
 cover-html: cover-base
-	coverage html
+	$(RUN) coverage html
 
 cover: cover-html
 	$(OPEN_FILE_COMMAND) htmlcov/index.html > /dev/null 2>&1 &
@@ -67,7 +61,7 @@ cover: cover-html
 
 build:
 	$(DEL_COMMAND) -f dist/*
-	poetry build
+	uv build
 
 #upload:
 #	twine upload dist/*
@@ -78,7 +72,7 @@ build:
 # Video
 
 video-render:
-	python -m manim render videos/explanation.py --progress_bar display -p -f
+	$(RUN) python -m manim render videos/explanation.py --progress_bar display -p -f
 
 gource:
 	gource \
@@ -112,27 +106,27 @@ gource-all:
 # Lint
 
 format:
-	ruff check --fix
-	black .
-	isort .
+	$(RUN) ruff check --fix
+	$(RUN) black .
+	$(RUN) isort .
 
 check-ruff:
-	ruff check
+	$(RUN) ruff check
 
 check-black:
-	black --check .
+	$(RUN) black --check .
 
 check-isort:
-	isort --check .
+	$(RUN) isort --check .
 
 check-mypy:
-	mypy codenames_solvers/
+	$(RUN) mypy codenames_solvers/
 
 check-pylint:
-	pylint codenames_solvers/ --fail-under=10
+	$(RUN) pylint codenames_solvers/ --fail-under=10
 
 lint: format
-	pre-commit run --all-files
+	$(RUN) pre-commit run --all-files
 	@make check-pylint --no-print-directory
 
 # Quick and dirty

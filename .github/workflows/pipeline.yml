@@ -45,7 +45,7 @@ jobs:
       - uses: ./.github/actions/lint-install
       - name: Install dependencies
         run: |
-          make install-dev SYNC=""
+          make install-dev
       - name: Run mypy
         run: |
           make check-mypy
@@ -58,7 +58,7 @@ jobs:
       - uses: ./.github/actions/lint-install
       - name: Install dependencies
         run: |
-          make install-dev SYNC=""
+          make install-dev
       - name: Run pylint
         run: |
           make check-pylint
@@ -70,14 +70,14 @@ jobs:
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
-      - name: Set up python 3.12
-        uses: actions/setup-python@v5
+      - name: Set up uv and python 3.12
+        uses: astral-sh/setup-uv@v7
         with:
-          cache: "pip"
           python-version: "3.12"
+          activate-environment: true
+          enable-cache: true
       - name: Install dependencies
         run: |
-          make install-ci
           make install-test
       - name: Run tests
         run: |
