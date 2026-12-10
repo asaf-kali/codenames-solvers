@@ -9,7 +9,9 @@ runs:
         python-version: "3.12"
         activate-environment: true
         enable-cache: true
+    - name: Set up just
+      uses: extractions/setup-just@v4
     - name: Install dependencies
       shell: bash
       run: |
-        make install-lint
+        just install-lint
