@@ -17,24 +17,24 @@ classifiers = [
 dependencies = [
     # Core
     "the-spymaster-util[logging]>=4.0,<5",
-    "codenames>=5.5",
-    "pydantic>=2.4",
+    "codenames>=5.5.5",
+    "pydantic>=2.14",
     # Numbers
-    "numpy>=1.21,<2",
-    "pandas>=1.6",
-    "scipy>=1.7,<2",
-    "networkx>=2.6,<3",
-    "matplotlib>=3.8", # TODO: This should not be here
+    "numpy>=2.5,<3",
+    "pandas>=3.1",
+    "scipy>=1.18,<2",
+    "networkx>=3.7,<4",
+    "matplotlib>=3.11", # TODO: This should not be here
     # Language
-    "gensim>=4.3.3",
+    "gensim>=4.4",
     "generic-iterative-stemmer>=1.2",
-    "python-louvain>=0.15,<0.16",
+    "python-louvain>=0.16,<0.17",
     "editdistance>=0.8.1",
 ]
 
 [project.optional-dependencies]
-gpt = ["openai>=0.27,<0.28"]
-all = ["openai>=0.27,<0.28"]
+gpt = ["openai>=3.66,<4"]
+all = ["openai>=3.66,<4"]
 
 [project.urls]
 Homepage = "https://github.com/asaf-kali/codenames-solvers"
@@ -43,31 +43,31 @@ Issues = "https://github.com/asaf-kali/codenames-solvers/issues"
 
 [dependency-groups]
 test = [
-    "pytest==7.2.2",
-    "coverage==7.2.3",
+    "pytest==9.2.0",
+    "coverage==7.18.0",
 ]
 lint = [
-    "ruff>=0.7",
-    "black[jupyter]>=24.10",
-    "isort>=5.13",
-    "mypy>=1.13",
-    "pylint>=3.3",
-    "types-requests>=2.30.0.0,<3",
-    "types-editdistance>=0.8.0.20241221,<0.9",
-    "pandas-stubs>=2.2.3.241126,<3",
+    "ruff>=0.17",
+    "black[jupyter]>=26.12",
+    "isort>=9.0",
+    "mypy>=2.4",
+    "pylint>=4.2",
+    "types-requests>=2.33.0.20261030,<3",
+    "types-editdistance>=0.8.0.20260408,<0.9",
+    "pandas-stubs>=3.1.2.261202,<4",
 ]
 video = [
-    "manim>=0.18,<0.19",
+    "manim>=0.22,<0.23",
     # "moviepy==1.0.3",
 ]
 dev = [
     # Visuals
-    "pyvis>=0.1.9,<0.2",
-    "jupyter>=1.0,<2",
+    "pyvis>=0.3.2,<0.4",
+    "jupyter>=1.1,<2",
     # Other
-    "pre-commit>=3.2.2,<4",
+    "pre-commit>=4.7,<5",
     # Local playground
-    "codenames[web]>=4.1",
+    "codenames[web]>=5.5.5",
 ]
 
 [tool.uv]

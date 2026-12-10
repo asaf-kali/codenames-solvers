@@ -120,7 +120,7 @@ check-isort:
     {{ run }} isort --check .
 
 check-mypy:
-    {{ run }} mypy codenames_solvers/
+    {{ run }} dmypy run -- codenames_solvers/
 
 check-pylint:
     {{ run }} pylint codenames_solvers/ --fail-under=10

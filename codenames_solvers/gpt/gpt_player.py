@@ -9,7 +9,8 @@ from codenames.classic.state import ClassicPlayerState
 from codenames.classic.team import ClassicTeam
 from codenames.generic.move import GivenClue, GivenGuess
 from codenames.generic.player import Spymaster
-from openai import ChatCompletion
+from openai import OpenAI
+from openai.types.chat import ChatCompletionMessageParam
 
 from codenames_solvers.gpt.instructions import load_instructions
 from codenames_solvers.gpt.moves import ClueMove, GuessMove, Move, PassMove, get_moves
@@ -33,6 +34,7 @@ class GPTPlayer(ClassicPlayer):
     ):
         super().__init__(name=name, team=team)
         self.api_key = api_key
+        self.client = OpenAI(api_key=api_key)
         self.model_name = model_name
         self.temperature = temperature
 
@@ -66,14 +68,14 @@ class GPTPlayer(ClassicPlayer):
                 moves_repr.append(pass_repr(move=move))
         return "\n".join(moves_repr)
 
-    def generate_completion(self, messages: List[dict]) -> dict:
+    def generate_completion(self, messages: List[ChatCompletionMessageParam]) -> dict:
         log.debug("Sending completion request", extra={"payload_size": len(str(messages)), "messages": messages})
-        response = ChatCompletion.create(
+        completion = self.client.chat.completions.create(
             model=self.model_name,
             messages=messages,
-            api_key=self.api_key,
             temperature=self.temperature,
         )
+        response = completion.model_dump()
         usage = response.get("usage")
         log.debug(f"Got completion response, usage: {usage}", extra={"response": response})
         return response

@@ -8,6 +8,7 @@ from codenames.generic.board import Board
 from codenames.generic.card import Card
 from codenames.generic.move import PASS_GUESS, GivenClue, Guess
 from codenames.generic.state import OperativeState
+from openai.types.chat import ChatCompletionMessageParam
 
 from codenames_solvers.gpt.gpt_player import (
     GUESSER_TURN_COMMAND,
@@ -46,7 +47,9 @@ class GPTOperative(GPTPlayer, ClassicOperative):
             GUESSER_TURN_COMMAND,
             options,
         ]
-        messages = [{"role": "system", "content": info} for info in infos if info is not None]
+        messages: list[ChatCompletionMessageParam] = [
+            {"role": "system", "content": info} for info in infos if info is not None
+        ]
         try:
             result = self.generate_completion(messages=messages)
             return self.parse_guess(completion_result=result, game_state=game_state)

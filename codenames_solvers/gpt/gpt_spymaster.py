@@ -10,6 +10,7 @@ from codenames.generic.move import Clue, GivenClue
 from codenames.generic.state import SpymasterState
 from codenames.generic.team import Team
 from codenames.utils.vocabulary.english import ENGLISH_WORDS
+from openai.types.chat import ChatCompletionMessageParam
 
 from codenames_solvers.gpt.gpt_player import (
     HINTER_TURN_COMMAND,
@@ -50,7 +51,7 @@ class GPTSpymaster(GPTPlayer, ClassicSpymaster):
             words_to_clue,
             assassin,
         ]
-        messages = [
+        messages: list[ChatCompletionMessageParam] = [
             # {"role": "user", "content": single_command_prompt},
             {"role": "system", "content": info}
             for info in infos
