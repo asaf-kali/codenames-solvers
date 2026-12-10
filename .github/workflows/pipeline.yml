@@ -15,7 +15,7 @@ jobs:
       - uses: ./.github/actions/lint-install
       - name: Run ruff
         run: |
-          make check-ruff
+          just check-ruff
 
   check-black:
     runs-on: ubuntu-latest
@@ -25,7 +25,7 @@ jobs:
       - uses: ./.github/actions/lint-install
       - name: Run black
         run: |
-          make check-black
+          just check-black
 
   check-isort:
     runs-on: ubuntu-latest
@@ -35,7 +35,7 @@ jobs:
       - uses: ./.github/actions/lint-install
       - name: Run isort
         run: |
-          make check-isort
+          just check-isort
 
   check-mypy:
     runs-on: ubuntu-latest
@@ -45,10 +45,10 @@ jobs:
       - uses: ./.github/actions/lint-install
       - name: Install dependencies
         run: |
-          make install-dev SYNC=""
+          just install-dev
       - name: Run mypy
         run: |
-          make check-mypy
+          just check-mypy
 
   check-pylint:
     runs-on: ubuntu-latest
@@ -58,10 +58,10 @@ jobs:
       - uses: ./.github/actions/lint-install
       - name: Install dependencies
         run: |
-          make install-dev SYNC=""
+          just install-dev
       - name: Run pylint
         run: |
-          make check-pylint
+          just check-pylint
 
   # Test
 
@@ -70,18 +70,20 @@ jobs:
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
-      - name: Set up python 3.12
-        uses: actions/setup-python@v5
+      - name: Set up uv and python 3.12
+        uses: astral-sh/setup-uv@v7
         with:
-          cache: "pip"
           python-version: "3.12"
+          activate-environment: true
+          enable-cache: true
+      - name: Set up just
+        uses: extractions/setup-just@v4
       - name: Install dependencies
         run: |
-          make install-ci
-          make install-test
+          just install-test
       - name: Run tests
         run: |
-          make cover-xml
+          just cover-xml
       - name: Upload coverage reports to Codecov
         uses: codecov/codecov-action@v3
         env:

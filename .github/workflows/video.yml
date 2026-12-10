@@ -10,14 +10,17 @@ jobs:
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
-      - name: Set up python 3.12
-        uses: actions/setup-python@v5
+      - name: Set up uv and python 3.12
+        uses: astral-sh/setup-uv@v7
         with:
           python-version: "3.12"
+          activate-environment: true
+          enable-cache: true
+      - name: Set up just
+        uses: extractions/setup-just@v4
       - name: Install video dependencies
         run: |
-          make install-ci
-          make install-video
+          just install-video
       - name: Render video
         run: |
-          make video-render
+          just video-render

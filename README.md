@@ -125,16 +125,15 @@ Clone this repository: `git clone https://github.com/asaf-kali/codenames-solvers
 
 ### Option 1: Run locally
 
-1. Make sure you have [Poetry installed](https://python-poetry.org/docs/#installation) on your machine.
-2. Create a virtual environment (Python >= 3.9).
-3. Install dependencies using `make install` (or run the commands from the `Makefile`).
-4. Get a [language model](#get-a-language-model): TODO.
-5. Inside the `playground` directory, you will find different examples of how to use the solvers.
+1. Make sure you have [uv](https://docs.astral.sh/uv/getting-started/installation/) and [just](https://just.systems/man/en/packages.html) installed on your machine.
+2. Install dependencies using `just install` (or run the commands from the `justfile`). uv creates the virtual environment (Python 3.12) in `.venv`.
+3. Get a [language model](#get-a-language-model): TODO.
+4. Inside the `playground` directory, you will find different examples of how to use the solvers.
 
 ### Option 2: Use as a package
 
 Currently, this project is not published on PyPI. \
-From your project virtual env, install the package with `pip install -e <path_to_this_repo>`.
+From your project virtual env, install the package with `uv pip install -e <path_to_this_repo>` (or `pip install -e <path_to_this_repo>`).
 
 ## Get a language model
 
@@ -152,5 +151,5 @@ Look in the [GitHub repo](https://github.com/Ronshm/hebrew-word2vec).
 
 ## Export algorithm explanation video:
 
-Run in terminal: `make video-render`.
+Run in terminal: `just video-render`.
 If that didn't work: try `python -m manim videos/explanation.py KalirmozExplanation -pql\h`.
