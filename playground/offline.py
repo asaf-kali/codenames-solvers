@@ -2,25 +2,25 @@ import logging
 import os
 import random
 
-from codenames.game.color import ClassicTeam
-from codenames.game.exceptions import QuitGame
-from codenames.game.player import GamePlayers
-from codenames.game.runner import GameRunner
+from codenames.game.color import ClassicTeam  # ty: ignore[import-not-found]
+from codenames.game.exceptions import QuitGame  # ty: ignore[import-not-found]
+from codenames.game.player import GamePlayers  # ty: ignore[import-not-found]
+from codenames.game.runner import GameRunner  # ty: ignore[import-not-found]
 
-from codenames_solvers.cli import CLIOperative  # noqa
-from codenames_solvers.models import (  # noqa
+from codenames_solvers.cli import CLIOperative
+from codenames_solvers.models import (
     DEFAULT_MODEL_ADAPTER,
     HEBREW_SUFFIX_ADAPTER,
-    IS_STEMMED_ENV_KEY,
-    MODEL_NAME_ENV_KEY,
+    IS_STEMMED_ENV_KEY,  # noqa: F401
+    MODEL_NAME_ENV_KEY,  # noqa: F401
     ModelIdentifier,
-    load_language_async,
+    load_language_async,  # noqa: F401
     load_model_async,
 )
-from codenames_solvers.naive import NaiveOperative, NaiveSpymaster  # noqa
-from codenames_solvers.other.naive_cli_operative import ModelAwareCliOperative  # noqa
-from playground.boards.english import *  # noqa
-from playground.boards.hebrew import *  # noqa
+from codenames_solvers.naive import NaiveOperative, NaiveSpymaster  # ty: ignore[missing-module-member]
+from codenames_solvers.other.naive_cli_operative import ModelAwareCliOperative  # noqa: F401
+from playground.boards.english import *  # noqa: F403
+from playground.boards.hebrew import *  # noqa: F403
 from playground.printer import print_results
 
 random.seed(42)
@@ -41,7 +41,7 @@ load_model_async(model_id)
 GPT_API_KEY = os.getenv("OPENAI_API_KEY", "")
 
 
-def run_offline(board: Board = boards[1]):  # noqa: F405
+def run_offline(board: Board = boards[1]) -> None:  # noqa: F405
     log.info("Running offline game...")
     game_runner = None
     try:
@@ -82,10 +82,10 @@ def run_offline(board: Board = boards[1]):  # noqa: F405
         game_runner.run_game()
     except QuitGame:
         log.info("Game quit")
-    except:  # noqa
+    except:  # noqa: E722
         log.exception("Error occurred")
     finally:
-        print_results(game_runner)  # type: ignore
+        print_results(game_runner)  # type: ignore  # noqa: PGH003
 
 
 if __name__ == "__main__":

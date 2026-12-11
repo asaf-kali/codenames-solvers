@@ -1,9 +1,8 @@
-# %% Taken from sna_spymaster
-from typing import Dict
+# %% Taken from sna_spymaster  # noqa: INP001
 
 import community
 import networkx as nx
-from codenames.boards import build_board
+from codenames.boards import build_board  # ty: ignore[import-not-found]
 
 from codenames_solvers.models import load_language
 from playground.visualizer import render
@@ -37,7 +36,7 @@ words = [
     "gymnast",
 ]
 board = build_board(words=words)
-print("kaki")
+print("kaki")  # noqa: T201
 board_size = board.size
 vis_graph = nx.Graph()
 vis_graph.add_nodes_from(board.all_words)
@@ -47,11 +46,11 @@ for i in range(board_size):
     for j in range(i + 1, board_size):
         u = board.all_words[j]
         distance = model.similarity(v, u) + 1
-        if distance > 1.13:
+        if distance > 1.13:  # noqa: PLR2004
             vis_graph.add_edge(v, u, weight=distance)
         louvain_weight = distance**10
         louvain.add_edge(v, u, weight=louvain_weight)
-#
-word_to_group: Dict[str, int] = community.best_partition(louvain)
+
+word_to_group: dict[str, int] = community.best_partition(louvain)
 nx.set_node_attributes(vis_graph, word_to_group, "group")
 render(vis_graph)

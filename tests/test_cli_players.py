@@ -10,7 +10,7 @@ from codenames_solvers.cli import CLIOperative, CLISpymaster
 
 
 @patch("builtins.input")
-def test_cli_players_game(mock_input, classic_board: ClassicBoard):
+def test_cli_players_game(mock_input, classic_board: ClassicBoard) -> None:  # noqa: ANN001
     blue_spymaster = CLISpymaster("Leonardo", team=ClassicTeam.BLUE)
     blue_operative = CLIOperative("Bard", team=ClassicTeam.BLUE)
     red_spymaster = CLISpymaster("Adam", team=ClassicTeam.RED)
@@ -32,5 +32,5 @@ def test_cli_players_game(mock_input, classic_board: ClassicBoard):
     ]
     runner = ClassicGameRunner(players=players, board=classic_board)
     winner = runner.run_game()
-    assert winner.team == ClassicTeam.RED
-    assert winner.reason == WinningReason.OPPONENT_HIT_ASSASSIN
+    assert winner.team == ClassicTeam.RED  # noqa: S101
+    assert winner.reason == WinningReason.OPPONENT_HIT_ASSASSIN  # noqa: S101

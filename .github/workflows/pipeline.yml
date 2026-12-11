@@ -17,25 +17,28 @@ jobs:
         run: |
           just check-ruff
 
-  check-black:
+  check-format:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repo
         uses: actions/checkout@v7
       - uses: ./.github/actions/lint-install
-      - name: Run black
+      - name: Run ruff format
         run: |
-          just check-black
+          just check-format
 
-  check-isort:
+  check-ty:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repo
         uses: actions/checkout@v7
       - uses: ./.github/actions/lint-install
-      - name: Run isort
+      - name: Install dependencies
         run: |
-          just check-isort
+          just install-dev
+      - name: Run ty
+        run: |
+          just check-ty
 
   check-mypy:
     runs-on: ubuntu-latest

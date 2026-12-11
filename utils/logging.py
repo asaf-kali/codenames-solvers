@@ -1,12 +1,14 @@
 from logging.config import dictConfig
-from typing import Optional
 
 from the_spymaster_util.logger import get_dict_config
 
 
 def configure_logging(
-    formatter: Optional[str] = None, level: Optional[str] = None, mute_solvers: bool = False, mute_online: bool = True
-):
+    formatter: str | None = None,
+    level: str | None = None,
+    mute_solvers: bool = False,  # noqa: ARG001, FBT001, FBT002
+    mute_online: bool = True,  # noqa: ARG001, FBT001, FBT002
+) -> None:
     # handlers = {
     #     "file": {
     #         "class": "logging.FileHandler",
@@ -22,16 +24,16 @@ def configure_logging(
         "openai": {"level": "INFO"},
     }
     dict_config = get_dict_config(
-        std_formatter=formatter,
-        root_log_level=level,
+        std_formatter=formatter,  # ty: ignore[invalid-argument-type]
+        root_log_level=level,  # ty: ignore[invalid-argument-type]
         # extra_handlers=handlers,
         extra_loggers=loggers,
     )
     # dict_config["root"]["handlers"].append("file")
 
     # if mute_solvers:
-    # dict_config["loggers"]["solvers"] = {"handlers": ["file"], "propagate": False}  # type: ignore
+    # dict_config["loggers"]["solvers"] = {"handlers": ["file"], "propagate": False}  # type: ignore  # noqa: PGH003
     # if mute_online:
-    # dict_config["loggers"]["codenames.online"] = {"handlers": ["file"], "propagate": False}  # type: ignore
+    # dict_config["loggers"]["codenames.online"] = {"handlers": ["file"], "propagate": False}  # type: ignore  # noqa: PGH003
     dictConfig(dict_config)
-    print("Logging configured.")
+    print("Logging configured.")  # noqa: T201

@@ -1,15 +1,15 @@
 import logging
 from abc import ABC, abstractmethod
-from typing import Callable, Dict, List, Optional, Set
+from collections.abc import Callable
 
 log = logging.getLogger(__name__)
 ExistenceChecker = Callable[[str], bool]
-FormatMapping = Dict[str, str]
+FormatMapping = dict[str, str]
 
 SUFFIX_LETTER_TO_NON_SUFFIX_LETTER = {
     "ך": "כ",
     "ם": "מ",
-    "ן": "נ",
+    "ן": "נ",  # noqa: RUF001
     "ף": "פ",
     "ץ": "צ",
 }
@@ -22,10 +22,10 @@ COMMON_SPLITTERS = {" ", "-", ".", "_"}
 class ModelFormatAdapter(ABC):
     def __init__(
         self,
-        existence_checker: Optional[ExistenceChecker] = None,
-        board_to_model: Optional[FormatMapping] = None,
-        splitters: Optional[Set[str]] = None,
-    ):
+        existence_checker: ExistenceChecker | None = None,
+        board_to_model: FormatMapping | None = None,
+        splitters: set[str] | None = None,
+    ) -> None:
         self.checker = existence_checker
         self._board_to_model: FormatMapping = {}
         self._model_to_board: FormatMapping = {}
@@ -34,11 +34,11 @@ class ModelFormatAdapter(ABC):
             for board, model in board_to_model.items():
                 self.cache_match(board=board, model=model)
 
-    def cache_match(self, board: str, model: str):
+    def cache_match(self, board: str, model: str) -> None:
         self._board_to_model[board] = model
         self._model_to_board[model] = board
 
-    def clear_cache(self):
+    def clear_cache(self) -> None:
         self._board_to_model = {}
         self._model_to_board = {}
 
@@ -75,9 +75,9 @@ class ModelFormatAdapter(ABC):
             for other_splitter in other_splitters:
                 joined = other_splitter.join(tokens)
                 if self.checker(joined):
-                    log.info(f"Found existing variation for [{expression}]: [{joined}]")
+                    log.info(f"Found existing variation for [{expression}]: [{joined}]")  # noqa: G004
                     return joined
-        log.warning(f"Could not find existing variation for [{expression}]")
+        log.warning(f"Could not find existing variation for [{expression}]")  # noqa: G004
         return expression
 
     @abstractmethod
@@ -86,10 +86,10 @@ class ModelFormatAdapter(ABC):
     @abstractmethod
     def _to_board_format(self, word: str) -> str: ...
 
-    def to_model_formats(self, word: str) -> List[str]:
+    def to_model_formats(self, word: str) -> list[str]:
         return [self.to_model_format(word)]
 
-    def to_board_formats(self, word: str) -> List[str]:
+    def to_board_formats(self, word: str) -> list[str]:
         return [self.to_board_format(word)]
 
 

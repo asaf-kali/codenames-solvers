@@ -48,13 +48,12 @@ test = [
 ]
 lint = [
     "ruff>=0.17",
-    "black[jupyter]>=26.12",
-    "isort>=9.0",
     "mypy>=2.4",
     "pylint>=4.2",
     "types-requests>=2.33.0.20261030,<3",
     "types-editdistance>=0.8.0.20260408,<0.9",
     "pandas-stubs>=3.1.2.261202,<4",
+    "ty>=1.4,<2",
 ]
 video = [
     "manim>=0.22,<0.23",
@@ -83,6 +82,16 @@ include = ["codenames_solvers"]
 [tool.hatch.build.targets.wheel]
 include = ["codenames_solvers"]
 
+[tool.ty.terminal]
+error-on-warning = true
+
+[tool.ty.rules]
+unused-ignore-comment = "ignore"
+unused-type-ignore-comment = "ignore"
+
+[tool.ty.src]
+exclude = ["playground/*.ipynb"]
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
@@ -104,20 +113,23 @@ source = [
 # Lint
 
 [tool.ruff]
-exclude = ["local", ".deployment", "*.ipynb"]
-
-[tool.ruff.lint]
-select = ["B", "C", "E", "F", "W"]
-ignore = [
-    "E501",
-]
-
-[tool.black]
+exclude = ["playground/*.ipynb"]
 line-length = 120
 
-[tool.isort]
-extend_skip = ["__init__.py"]
-profile = "black"
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+    "ERA001",
+    "RUF100",
+    "COM812",
+    "ISC001",
+    "D",  # Docstrings
+    "CPY",  # Copyright notices
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Manim video script (star imports, scene DSL): was fully exempt via `# flake8: noqa`.
+"videos/explanation.py" = ["ALL"]
 
 [tool.mypy]
 exclude = ["build", "dist", "playground/", "codenames_solvers/olympic/"]

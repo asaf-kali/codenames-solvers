@@ -1,9 +1,9 @@
-from manim import DOWN, Scene, Text, Write
-from manimlib import BLUE, RED
+from manim import DOWN, Scene, Text, Write  # ty: ignore[import-not-found]
+from manimlib import BLUE, RED  # ty: ignore[import-not-found]
 
 
 class Intro(Scene):
-    def construct(self):
+    def construct(self) -> None:
         t1 = Text("Code Names Algorithm", color=BLUE)
         t2 = Text("by the Kali brothers", color=RED).scale(0.8).next_to(t1, DOWN)
         self.play(Write(t1))

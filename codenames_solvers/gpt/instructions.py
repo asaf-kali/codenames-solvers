@@ -1,12 +1,11 @@
 import json
 import os
 
-CURRENT_DIRECTORY = os.path.dirname(os.path.realpath(__file__))
+CURRENT_DIRECTORY = os.path.dirname(os.path.realpath(__file__))  # noqa: PTH120
 PROMPTS_FILE_NAME = "prompts.json"
 
 
 def load_instructions() -> dict:
-    file_path = os.path.join(CURRENT_DIRECTORY, PROMPTS_FILE_NAME)
-    with open(file_path, "r") as file:  # pylint disable=unspecified-encoding
-        data = json.load(file)
-    return data
+    file_path = os.path.join(CURRENT_DIRECTORY, PROMPTS_FILE_NAME)  # noqa: PTH118
+    with open(file_path) as file:  # pylint disable=unspecified-encoding  # noqa: PTH123
+        return json.load(file)

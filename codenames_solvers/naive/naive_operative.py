@@ -22,10 +22,9 @@ class NaiveOperative[C: CardColor, T: Team, S: OperativeState](NaivePlayer[C, T]
         model_formatted_clue = self.model_format(current_clue_word)
         model_guess_word = self.model.most_similar_to_given(model_formatted_clue, optional_words)
         board_guess_word = self.board_format(model_guess_word)
-        log.debug(f"Naive operative thinks '{current_clue_word}' means '{board_guess_word}'.")
+        log.debug(f"Naive operative thinks '{current_clue_word}' means '{board_guess_word}'.")  # noqa: G004
         try:
             guess_idx = game_state.board.find_card_index(board_guess_word)
         except CardNotFoundError:
             guess_idx = game_state.board.find_card_index(model_guess_word)
-        guess = Guess(card_index=guess_idx)
-        return guess
+        return Guess(card_index=guess_idx)

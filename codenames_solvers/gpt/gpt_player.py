@@ -1,7 +1,6 @@
 import json
 import logging
 import re
-from typing import List, Optional
 
 from codenames.classic.player import ClassicPlayer
 from codenames.classic.score import Score
@@ -31,7 +30,7 @@ class GPTPlayer(ClassicPlayer):
         team: ClassicTeam,
         model_name: str = "gpt-3.5-turbo",
         temperature: float = 0,
-    ):
+    ) -> None:
         super().__init__(name=name, team=team)
         self.api_key = api_key
         self.client = OpenAI(api_key=api_key)
@@ -42,7 +41,7 @@ class GPTPlayer(ClassicPlayer):
     def role(self) -> str:
         return "spymaster" if isinstance(self, Spymaster) else "operative"
 
-    def build_team_repr(self):
+    def build_team_repr(self) -> str:
         return f"You are the {self.team} team {self.role}."
 
     @classmethod
@@ -54,8 +53,8 @@ class GPTPlayer(ClassicPlayer):
         )
 
     @classmethod
-    def build_moves_repr(cls, state: ClassicPlayerState) -> Optional[str]:
-        moves: List[Move] = get_moves(state)
+    def build_moves_repr(cls, state: ClassicPlayerState) -> str | None:
+        moves: list[Move] = get_moves(state)
         if not moves:
             return None
         moves_repr = []
@@ -68,7 +67,7 @@ class GPTPlayer(ClassicPlayer):
                 moves_repr.append(pass_repr(move=move))
         return "\n".join(moves_repr)
 
-    def generate_completion(self, messages: List[ChatCompletionMessageParam]) -> dict:
+    def generate_completion(self, messages: list[ChatCompletionMessageParam]) -> dict:
         log.debug("Sending completion request", extra={"payload_size": len(str(messages)), "messages": messages})
         completion = self.client.chat.completions.create(
             model=self.model_name,
@@ -77,23 +76,23 @@ class GPTPlayer(ClassicPlayer):
         )
         response = completion.model_dump()
         usage = response.get("usage")
-        log.debug(f"Got completion response, usage: {usage}", extra={"response": response})
+        log.debug(f"Got completion response, usage: {usage}", extra={"response": response})  # noqa: G004
         return response
 
 
 def extract_data_from_response(completion_result: dict) -> dict:
     response_content: str = completion_result["choices"][0]["message"]["content"]
     data_raw = find_json_in_string(response_content)
-    log.debug(f"Parsing content: {data_raw}")
-    data = json.loads(data_raw)
-    return data
+    log.debug(f"Parsing content: {data_raw}")  # noqa: G004
+    return json.loads(data_raw)
 
 
 def find_json_in_string(data: str) -> str:
     match = re.search(r"\{.*}", data)
     if match:
         return match.group(0)
-    raise ValueError("No JSON found in string")
+    msg = "No JSON found in string"
+    raise ValueError(msg)
 
 
 def clue_repr(clue: GivenClue) -> str:

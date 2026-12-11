@@ -1,6 +1,6 @@
 import json
 import logging
-from typing import Optional
+from typing import TYPE_CHECKING
 
 from codenames.classic.player import ClassicOperative
 from codenames.classic.state import ClassicOperativeState
@@ -8,13 +8,15 @@ from codenames.generic.board import Board
 from codenames.generic.card import Card
 from codenames.generic.move import PASS_GUESS, GivenClue, Guess
 from codenames.generic.state import OperativeState
-from openai.types.chat import ChatCompletionMessageParam
 
 from codenames_solvers.gpt.gpt_player import (
     GUESSER_TURN_COMMAND,
     GPTPlayer,
     extract_data_from_response,
 )
+
+if TYPE_CHECKING:
+    from openai.types.chat import ChatCompletionMessageParam
 
 log = logging.getLogger(__name__)
 
@@ -54,7 +56,7 @@ class GPTOperative(GPTPlayer, ClassicOperative):
             result = self.generate_completion(messages=messages)
             return self.parse_guess(completion_result=result, game_state=game_state)
         except Exception as e:
-            log.exception(f"Error while generating guess: {e}")
+            log.exception(f"Error while generating guess: {e}")  # noqa: G004, TRY401
             return Guess(card_index=PASS_GUESS)
 
     @classmethod
@@ -67,7 +69,7 @@ class GPTOperative(GPTPlayer, ClassicOperative):
         illegal_guesses = [card.formatted_word for card in state.board.cards if card.revealed] + [
             clue.word for clue in state.given_clues
         ]
-        assert set(legal_guesses).isdisjoint(set(illegal_guesses))
+        assert set(legal_guesses).isdisjoint(set(illegal_guesses))  # noqa: S101
         options = {
             "legal_guesses": legal_guesses,
             "illegal_guesses": illegal_guesses,
@@ -89,7 +91,7 @@ class GPTOperative(GPTPlayer, ClassicOperative):
     #     return f"Illegal guesses - DO NOT provide any guess word from the following list: {joined}."
 
     @classmethod
-    def build_you_already_guesses(cls, state: OperativeState) -> Optional[str]:
+    def build_you_already_guesses(cls, state: OperativeState) -> str | None:
         current_turn_guesses = [guess for guess in state.given_guesses if guess.for_clue == state.current_clue]
         if not current_turn_guesses:
             return None
@@ -107,11 +109,12 @@ class GPTOperative(GPTPlayer, ClassicOperative):
         data = extract_data_from_response(completion_result=completion_result)
         extra = data.get("extra")
         word = _parse_guess_word(raw=data["word"])
-        log.info(f"Parsed guess: '{word}'. Extra: {extra}")
+        log.info(f"Parsed guess: '{word}'. Extra: {extra}")  # noqa: G004
         card_index = game_state.board.find_card_index(word=word)
         guess = Guess(card_index=card_index)
         if game_state.board[card_index].revealed:
-            raise ValueError(f"Guessed card '{word}' is already revealed!")
+            msg = f"Guessed card '{word}' is already revealed!"
+            raise ValueError(msg)
         return guess
 
 

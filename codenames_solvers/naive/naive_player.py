@@ -1,5 +1,3 @@
-from typing import Optional
-
 from codenames.generic.board import Board
 from codenames.generic.card import CardColor
 from codenames.generic.player import Player
@@ -20,10 +18,10 @@ class NaivePlayer[C: CardColor, T: Team](Player[C, T]):
         self,
         name: str,
         team: T,
-        model: Optional[KeyedVectors] = None,
-        model_identifier: Optional[ModelIdentifier] = None,
-        model_adapter: Optional[ModelFormatAdapter] = None,
-    ):
+        model: KeyedVectors | None = None,
+        model_identifier: ModelIdentifier | None = None,
+        model_adapter: ModelFormatAdapter | None = None,
+    ) -> None:
         super().__init__(name=name, team=team)
         self._model = model
         self._model_identifier = model_identifier
@@ -33,9 +31,9 @@ class NaivePlayer[C: CardColor, T: Team](Player[C, T]):
     def model(self) -> KeyedVectors:
         if not self._model:
             self._prepare_model()
-        return self._model
+        return self._model  # ty: ignore[invalid-explicit-return]
 
-    def on_game_start(self, board: Board):
+    def on_game_start(self, board: Board) -> None:
         self._prepare_model(language=board.language)
 
     def model_format(self, word: str) -> str:
@@ -44,12 +42,13 @@ class NaivePlayer[C: CardColor, T: Team](Player[C, T]):
     def board_format(self, word: str) -> str:
         return self._model_adapter.to_board_format(word)
 
-    def _prepare_model(self, language: Optional[str] = None):
+    def _prepare_model(self, language: str | None = None) -> None:
         if self._model_identifier and self._model_identifier.language == language:
             self._model = load_model(model_identifier=self._model_identifier)
         elif language:
             self._model = load_language(language=language)
         else:
-            raise ValueError("No language provided")
+            msg = "No language provided"
+            raise ValueError(msg)
         self._model_adapter.clear_cache()
         self._model_adapter.checker = self.model.__contains__

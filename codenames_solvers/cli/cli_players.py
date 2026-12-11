@@ -16,7 +16,7 @@ class CLISpymaster(Spymaster):
         while True:
             try:
                 data = input("Please enter your given_clue in the format 'word, card_amount': ")
-                print()
+                print()  # noqa: T201
                 word, card_amount = data.split(",")
                 word = word.strip().title()
                 card_amount_parsed = int(card_amount.strip())
@@ -36,16 +36,16 @@ class CLIOperative(Operative):
         while index is None:
             data = input("Please enter your guess word or card index: ")
             data = canonical_format(data)
-            print()
+            print()  # noqa: T201
             try:
                 index = int(data.strip())
             except ValueError:
                 try:
                     index = game_state.board.find_card_index(data)
                 except CardNotFoundError:
-                    index = None  # type: ignore
+                    index = None  # type: ignore  # noqa: PGH003
         return Guess(card_index=index)
 
 
-def print_board(board: Board):
-    print("\n", board.printable_string, "\n", sep="")
+def print_board(board: Board) -> None:
+    print("\n", board.printable_string, "\n", sep="")  # noqa: T201

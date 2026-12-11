@@ -1,6 +1,6 @@
 import logging
 import random
-from typing import List, Optional
+from typing import TYPE_CHECKING
 
 from codenames.classic.color import ClassicColor
 from codenames.classic.player import ClassicSpymaster
@@ -10,13 +10,15 @@ from codenames.generic.move import Clue, GivenClue
 from codenames.generic.state import SpymasterState
 from codenames.generic.team import Team
 from codenames.utils.vocabulary.english import ENGLISH_WORDS
-from openai.types.chat import ChatCompletionMessageParam
 
 from codenames_solvers.gpt.gpt_player import (
     HINTER_TURN_COMMAND,
     GPTPlayer,
     extract_data_from_response,
 )
+
+if TYPE_CHECKING:
+    from openai.types.chat import ChatCompletionMessageParam
 
 log = logging.getLogger(__name__)
 
@@ -61,35 +63,36 @@ class GPTSpymaster(GPTPlayer, ClassicSpymaster):
             result = self.generate_completion(messages=messages)
             clue = self.parse_clue(completion_result=result)
         except Exception as e:  # pylint: disable=broad-except
-            log.error("Error while generating clue", exc_info=e)
+            log.exception("Error while generating clue", exc_info=e)
             return Clue(word=_random_english_word(), card_amount=1)
         if clue.word in game_state.illegal_clue_words:
-            log.warning(f"Generated a clue that is not allowed: {clue}")
+            log.warning(f"Generated a clue that is not allowed: {clue}")  # noqa: G004
             return Clue(word=_random_english_word(), card_amount=1)
         self._verify_clue(clue=clue, game_state=game_state)
         return clue
 
-    def _verify_clue(self, clue: Clue, game_state: ClassicSpymasterState):
+    def _verify_clue(self, clue: Clue, game_state: ClassicSpymasterState) -> None:
         good_clue = True
         if not clue.for_words:
-            raise ValueError(f"Clue {clue} does not refer to any word")
+            msg = f"Clue {clue} does not refer to any word"
+            raise ValueError(msg)
         for word in clue.for_words:
             if not self._card_valid_for_clue(clue=clue, game_state=game_state, word=word):
                 good_clue = False
         if good_clue:
-            log.info(f"Clue {clue} is valid")
+            log.info(f"Clue {clue} is valid")  # noqa: G004
 
     def _card_valid_for_clue(self, clue: Clue, game_state: SpymasterState, word: str) -> bool:
         try:
             card = game_state.board[word]
         except KeyError:
-            log.warning(f"Clue {clue} is referring to a word that is not on the board: {word}")
+            log.warning(f"Clue {clue} is referring to a word that is not on the board: {word}")  # noqa: G004
             return False
         if card.revealed:
-            log.warning(f"Clue {clue} is referring to a word that is already revealed: {word}")
+            log.warning(f"Clue {clue} is referring to a word that is already revealed: {word}")  # noqa: G004
             return False
         if card.color != self.team.as_card_color:
-            log.warning(f"Clue {clue} is referring to a word that is not of the team's color: {word}")
+            log.warning(f"Clue {clue} is referring to a word that is not of the team's color: {word}")  # noqa: G004
             return False
         return True
 
@@ -101,7 +104,10 @@ class GPTSpymaster(GPTPlayer, ClassicSpymaster):
 
     @classmethod
     def build_disallowed_clues_repr(
-        cls, board: Board, clues: List[GivenClue], extra: Optional[List[str]] = None
+        cls,
+        board: Board,
+        clues: list[GivenClue],
+        extra: list[str] | None = None,
     ) -> str:
         extra = extra or []
         words = [card.word for card in board.cards] + [clue.word for clue in clues] + extra
@@ -131,10 +137,10 @@ class GPTSpymaster(GPTPlayer, ClassicSpymaster):
         extra = data.get("extra")
         word_raw: str = data["word"]
         word = cls._parse_word(word_raw).lower()
-        referred_cards_raw: List[str] = data["referred_cards"] or []
+        referred_cards_raw: list[str] = data["referred_cards"] or []
         referred_cards = [word.lower() for word in referred_cards_raw]
         clue = Clue(word=word, card_amount=len(referred_cards), for_words=tuple(referred_cards))
-        log.info(f"Parsed clue: {clue}. Extra: {extra}")
+        log.info(f"Parsed clue: {clue}. Extra: {extra}")  # noqa: G004
         return clue
 
     @classmethod
@@ -142,8 +148,9 @@ class GPTSpymaster(GPTPlayer, ClassicSpymaster):
         parts = word.split()
         if len(parts) == 1:
             return word
-        if len(parts) > 2:
-            raise ValueError(f"Clue word must be a single word or a two-word phrase, got: {word}")
+        if len(parts) > 2:  # noqa: PLR2004
+            msg = f"Clue word must be a single word or a two-word phrase, got: {word}"
+            raise ValueError(msg)
         second = parts[1]
         if not second.isnumeric():
             return word
@@ -152,4 +159,4 @@ class GPTSpymaster(GPTPlayer, ClassicSpymaster):
 
 
 def _random_english_word() -> str:
-    return random.choice(ENGLISH_WORDS)
+    return random.choice(ENGLISH_WORDS)  # noqa: S311

@@ -6,7 +6,7 @@ class ModelIdentifier(BaseModel):
     model_name: str
     is_stemmed: bool = False
 
-    def __hash__(self):
+    def __hash__(self):  # noqa: ANN204
         return hash(f"{self.language}-{self.model_name}-{self.is_stemmed}")
 
     def __eq__(self, other: object) -> bool:

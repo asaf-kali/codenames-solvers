@@ -1,5 +1,5 @@
 import logging
-from typing import Callable, List, Optional
+from collections.abc import Callable
 from uuid import uuid4
 
 import numpy as np
@@ -27,7 +27,7 @@ from codenames_solvers.naive.proposal_generator import (
 log = logging.getLogger(__name__)
 
 
-class NoProposalsFound(Exception):
+class NoProposalsFound(Exception):  # noqa: N818
     pass
 
 
@@ -47,18 +47,18 @@ def default_proposal_grade_calculator(proposal: Proposal) -> float:
 
 
 class NaiveSpymaster[C: CardColor, T: Team, S: SpymasterState](NaivePlayer[C, T], Spymaster[C, T, S]):
-    def __init__(
+    def __init__(  # noqa: PLR0913, PLR0917
         self,
         name: str,
         team: T,
-        model: Optional[KeyedVectors] = None,
-        model_identifier: Optional[ModelIdentifier] = None,
-        proposals_thresholds: Optional[ProposalThresholds] = None,
-        model_adapter: Optional[ModelFormatAdapter] = None,
+        model: KeyedVectors | None = None,
+        model_identifier: ModelIdentifier | None = None,
+        proposals_thresholds: ProposalThresholds | None = None,
+        model_adapter: ModelFormatAdapter | None = None,
         max_group_size: int = 4,
-        gradual_distances_filter_active: bool = True,
+        gradual_distances_filter_active: bool = True,  # noqa: FBT001, FBT002
         proposal_grade_calculator: Callable[[Proposal], float] = default_proposal_grade_calculator,
-    ):
+    ) -> None:
         super().__init__(
             name=name,
             team=team,
@@ -72,19 +72,19 @@ class NaiveSpymaster[C: CardColor, T: Team, S: SpymasterState](NaivePlayer[C, T]
         self.proposal_grade_calculator = proposal_grade_calculator
 
     @classmethod
-    def pick_best_proposal(cls, proposals: List[Proposal]) -> Proposal:
-        log.debug(f"Got {len(proposals)} proposals.")
+    def pick_best_proposal(cls, proposals: list[Proposal]) -> Proposal:
+        log.debug(f"Got {len(proposals)} proposals.")  # noqa: G004
         if len(proposals) == 0:
-            raise NoProposalsFound()
+            raise NoProposalsFound
         print_top_n = 5
         proposals.sort(key=lambda proposal: -proposal.grade)
         best_ton_n_repr = "\n".join(str(p) for p in proposals[:print_top_n])
-        log.info(f"Best {print_top_n} proposals: \n{best_ton_n_repr}")
+        log.info(f"Best {print_top_n} proposals: \n{best_ton_n_repr}")  # noqa: G004
         best_proposal = proposals[0]
         log.debug("Picked proposal", extra=best_proposal.model_dump())
         return best_proposal
 
-    def give_clue(self, game_state: S, thresholds_filter_active: bool = True, similarities_top_n: int = 10) -> Clue:
+    def give_clue(self, game_state: S, thresholds_filter_active: bool = True, similarities_top_n: int = 10) -> Clue:  # noqa: FBT001, FBT002
         colors = _get_proposal_colors(game_state)
         proposal_generator = NaiveProposalsGenerator(
             model=self.model,
@@ -104,7 +104,7 @@ class NaiveSpymaster[C: CardColor, T: Team, S: SpymasterState](NaivePlayer[C, T]
             return Clue(word=proposal.clue_word, card_amount=proposal.card_count, for_words=word_group_board_format)
         except NoProposalsFound:
             log.debug("No legal proposals found.")
-            if not thresholds_filter_active and similarities_top_n >= 20:
+            if not thresholds_filter_active and similarities_top_n >= 20:  # noqa: PLR2004
                 random_word = uuid4().hex[:4]
                 return Clue(word=random_word, card_amount=1)
             log.info("Trying without thresholds filtering.")
@@ -126,4 +126,5 @@ def _get_proposal_colors(state: SpymasterState) -> ProposalColors:
             neutral=DuetColor.NEUTRAL,
             assassin=DuetColor.ASSASSIN,
         )
-    raise NotImplementedError(f"Unsupported state type: {type(state)}")
+    msg = f"Unsupported state type: {type(state)}"
+    raise NotImplementedError(msg)
