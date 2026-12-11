@@ -55,6 +55,7 @@ lint = [
     "types-requests>=2.33.0.20261030,<3",
     "types-editdistance>=0.8.0.20260408,<0.9",
     "pandas-stubs>=3.1.2.261202,<4",
+    "ty>=0.0.1,<0.1",
 ]
 video = [
     "manim>=0.22,<0.23",
@@ -83,6 +84,12 @@ include = ["codenames_solvers"]
 [tool.hatch.build.targets.wheel]
 include = ["codenames_solvers"]
 
+[tool.ty.terminal]
+error-on-warning = true
+
+[tool.ty.rules]
+unused-ignore-comment = "ignore"
+unused-type-ignore-comment = "ignore"
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
