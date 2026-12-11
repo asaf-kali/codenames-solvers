@@ -1,5 +1,5 @@
-from manim import DOWN, Scene, Text, Write  # noqa: CPY001, D100
-from manimlib import BLUE, RED
+from manim import DOWN, Scene, Text, Write  # noqa: CPY001, D100  # ty: ignore[import-not-found]
+from manimlib import BLUE, RED  # ty: ignore[import-not-found]
 
 
 class Intro(Scene):  # noqa: D101

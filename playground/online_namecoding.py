@@ -1,9 +1,9 @@
 import logging  # noqa: CPY001, D100
 import os
 
-from codenames.game.exceptions import QuitGame
-from codenames.online.namecoding.adapter import NamecodingLanguage
-from codenames.online.namecoding.game_runner import NamecodingGameRunner
+from codenames.game.exceptions import QuitGame  # ty: ignore[import-not-found]
+from codenames.online.namecoding.adapter import NamecodingLanguage  # ty: ignore[import-not-found]
+from codenames.online.namecoding.game_runner import NamecodingGameRunner  # ty: ignore[import-not-found]
 
 from codenames_solvers.models import (
     DEFAULT_MODEL_ADAPTER,
@@ -13,7 +13,7 @@ from codenames_solvers.models import (
     ModelIdentifier,
     load_language_async,
 )
-from codenames_solvers.naive import NaiveOperative, NaiveSpymaster
+from codenames_solvers.naive import NaiveOperative, NaiveSpymaster  # ty: ignore[missing-module-member]
 from playground.printer import print_results
 from utils import configure_logging
 
@@ -55,8 +55,8 @@ def run_online():  # noqa: ANN201, D103
     except:  # noqa: E722, PGH004
         log.exception("Error occurred")
     finally:
-        print_results(online_manager.game_runner)
-        online_manager.close()
+        print_results(online_manager.game_runner)  # ty: ignore[missing-union-attribute]
+        online_manager.close()  # ty: ignore[missing-union-attribute]
 
 
 if __name__ == "__main__":

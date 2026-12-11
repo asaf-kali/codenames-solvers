@@ -1,7 +1,7 @@
 from typing import List, Union  # noqa: CPY001, D100, UP035
 
 import numpy as np
-from words import WORD_VECTORS, WORDS
+from words import WORD_VECTORS, WORDS  # ty: ignore[import-not-found]
 
 FORBIDDEN_WORDS = {"ה", "</s>"}
 

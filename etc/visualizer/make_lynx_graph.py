@@ -3,7 +3,7 @@ from typing import Dict  # noqa: UP035
 
 import community
 import networkx as nx
-from codenames.boards import build_board
+from codenames.boards import build_board  # ty: ignore[import-not-found]
 
 from codenames_solvers.models import load_language
 from playground.visualizer import render

@@ -174,7 +174,7 @@ class ComplexProposalsGenerator:  # noqa: D101
             proposal = OlympicProposal(
                 clue_word=self.board_format(clue_word),
                 best_nth_words=best_nth,
-                best_nth_similarities=best_nth_similarities,
+                best_nth_similarities=best_nth_similarities,  # ty: ignore[invalid-argument-type]
                 worst=worst,
                 worst_similarity=worst_similarity,
                 olympic_ratio=olympic_ratio,
@@ -193,8 +193,8 @@ class VocabularyBuilder:  # noqa: D101
     def build_vocabulary(self) -> List[str]:  # noqa: D102, UP006
         amount_of_words = int(len(self.model.index_to_key) * self.most_common_ratio)
         vocabulary = self.model.index_to_key[:amount_of_words]
-        filtered_vocabulary = [word for word in vocabulary if not self.should_filter_clue(word)]
-        return filtered_vocabulary  # noqa: RET504
+        filtered_vocabulary = [word for word in vocabulary if not self.should_filter_clue(word)]  # ty: ignore[invalid-argument-type]
+        return filtered_vocabulary  # noqa: RET504  # ty: ignore[invalid-explicit-return]
 
     def should_filter_clue(self, clue: str) -> bool:  # noqa: D102
         # l1 = len(given_clue)
@@ -216,14 +216,14 @@ class OlympicSpymaster(Spymaster):  # noqa: D101
     def __init__(  # noqa: ANN204, D107, PLR0913, PLR0917
         self,
         name: str,
-        model: KeyedVectors = None,
+        model: KeyedVectors = None,  # ty: ignore[invalid-parameter-default]
         model_adapter: Optional[ModelFormatAdapter] = None,  # noqa: UP045
         gradual_distances_filter_active: bool = True,  # noqa: FBT001, FBT002
         alpha: float = 4,
         delta: float = 0.1,
         most_common_ratio: float = 0.15,
     ):
-        super().__init__(name=name)
+        super().__init__(name=name)  # ty: ignore[missing-argument]
         self.model: KeyedVectors = model
         self.opponent_card_color = None
         self.model_adapter = model_adapter or DEFAULT_MODEL_ADAPTER
@@ -247,7 +247,7 @@ class OlympicSpymaster(Spymaster):  # noqa: D101
             model=self.model,
             model_adapter=self.model_adapter,
             game_state=game_state,
-            team_card_color=self.team_card_color,
+            team_card_color=self.team_card_color,  # ty: ignore[missing-attribute]
             thresholds_filter_active=thresholds_filter_active,
             current_heuristic=self.board_heuristic,
             alpha=self.alpha,

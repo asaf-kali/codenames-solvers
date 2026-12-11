@@ -33,7 +33,7 @@ class NaivePlayer[C: CardColor, T: Team](Player[C, T]):  # noqa: D101
     def model(self) -> KeyedVectors:  # noqa: D102
         if not self._model:
             self._prepare_model()
-        return self._model
+        return self._model  # ty: ignore[invalid-explicit-return]
 
     def on_game_start(self, board: Board):  # noqa: ANN201, D102
         self._prepare_model(language=board.language)

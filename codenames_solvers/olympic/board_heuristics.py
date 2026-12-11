@@ -11,10 +11,10 @@ HeuristicsTensor: TypeAlias = np.ndarray  # noqa: UP040
 
 def get_card_color_index(card_color: CardColor) -> int:  # noqa: D103
     return {
-        CardColor.BLUE: 0,
-        CardColor.RED: 1,
-        CardColor.GRAY: 2,
-        CardColor.BLACK: 3,
+        CardColor.BLUE: 0,  # ty: ignore[missing-attribute]
+        CardColor.RED: 1,  # ty: ignore[missing-attribute]
+        CardColor.GRAY: 2,  # ty: ignore[missing-attribute]
+        CardColor.BLACK: 3,  # ty: ignore[missing-attribute]
     }[card_color]
 
 

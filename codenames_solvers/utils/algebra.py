@@ -23,7 +23,7 @@ def cosine_similarity(  # noqa: D103
     v: Array,  # type: ignore  # noqa: PGH003
 ) -> Union[float, np.ndarray]:  # type: ignore  # noqa: PGH003, UP007
     if isinstance(v, pd.Series):
-        return cosine_similarity_with_vectors(u, v)
+        return cosine_similarity_with_vectors(u, v)  # ty: ignore[invalid-argument-type]
     else:  # noqa: RET505
         return cosine_similarity_with_vector(u, v)  # type: ignore  # noqa: PGH003
 

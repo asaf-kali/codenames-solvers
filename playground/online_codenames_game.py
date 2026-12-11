@@ -73,7 +73,7 @@ def run_online():  # noqa: ANN201, D103
         log.exception("Error occurred")
     finally:
         print_results(runner)
-        online_manager.close()
+        online_manager.close()  # ty: ignore[missing-union-attribute]
 
 
 if __name__ == "__main__":

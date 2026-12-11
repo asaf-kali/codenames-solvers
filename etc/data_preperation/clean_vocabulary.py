@@ -25,7 +25,7 @@ def words_filter(x: str):  # noqa: ANN201, D103
 
 
 # %% create two lists of cleaned data:
-logical_idx = [words_filter(w) for w in model.index_to_key]
+logical_idx = [words_filter(w) for w in model.index_to_key]  # ty: ignore[invalid-argument-type]
 clean_words = list(compress(model.index_to_key, logical_idx))  # [x for x in model.index_to_key if filter(x)]
 clean_vectors = model.vectors[logical_idx, :]
 print("cleaned data")  # noqa: T201
@@ -33,7 +33,7 @@ print("cleaned data")  # noqa: T201
 # %% Create a Dataframe with the clean data, and aggregate identical words in different capitalization:
 vectors_list_of_lists = clean_vectors.tolist()
 vectors_list_of_arrays = [np.array(v) for v in vectors_list_of_lists]
-lowercase_words = [s.lower() for s in clean_words]
+lowercase_words = [s.lower() for s in clean_words]  # ty: ignore[missing-union-attribute]
 
 df = pd.DataFrame({"lowercase_words": lowercase_words, "vector": vectors_list_of_arrays})
 grouped = df.groupby("lowercase_words")["vector"].agg(np.mean)
@@ -43,7 +43,7 @@ print("capitalization unified")  # noqa: T201
 clean_model = KeyedVectors(vector_size=300)
 clean_model.index_to_key = grouped.index.to_list()
 clean_model.key_to_index = {s: i for i, s in enumerate(clean_model.index_to_key)}
-agg_vectors = np.stack(grouped, axis=0)
+agg_vectors = np.stack(grouped, axis=0)  # ty: ignore[no-matching-overload]
 clean_model.vectors = agg_vectors
 print("created cleaned model")  # noqa: T201
 

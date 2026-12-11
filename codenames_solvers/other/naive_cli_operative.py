@@ -23,7 +23,7 @@ class ModelAwareCliOperative(CLIOperative):  # noqa: D101
         self,
         name: str,
         team: Team,
-        model: KeyedVectors = None,
+        model: KeyedVectors = None,  # ty: ignore[invalid-parameter-default]
         model_adapter: ModelFormatAdapter = DEFAULT_MODEL_ADAPTER,
     ):
         super().__init__(name=name, team=team)

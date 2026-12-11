@@ -2,10 +2,10 @@ import logging  # noqa: CPY001, D100
 import os
 import random
 
-from codenames.game.color import ClassicTeam
-from codenames.game.exceptions import QuitGame
-from codenames.game.player import GamePlayers
-from codenames.game.runner import GameRunner
+from codenames.game.color import ClassicTeam  # ty: ignore[import-not-found]
+from codenames.game.exceptions import QuitGame  # ty: ignore[import-not-found]
+from codenames.game.player import GamePlayers  # ty: ignore[import-not-found]
+from codenames.game.runner import GameRunner  # ty: ignore[import-not-found]
 
 from codenames_solvers.cli import CLIOperative  # noqa: PGH004
 from codenames_solvers.models import (  # noqa: PGH004
@@ -17,7 +17,7 @@ from codenames_solvers.models import (  # noqa: PGH004
     load_language_async,  # noqa: F401
     load_model_async,
 )
-from codenames_solvers.naive import NaiveOperative, NaiveSpymaster  # noqa: PGH004
+from codenames_solvers.naive import NaiveOperative, NaiveSpymaster  # noqa: PGH004  # ty: ignore[missing-module-member]
 from codenames_solvers.other.naive_cli_operative import ModelAwareCliOperative  # noqa: F401, PGH004
 from playground.boards.english import *  # noqa: F403, PGH004
 from playground.boards.hebrew import *  # noqa: F403, PGH004

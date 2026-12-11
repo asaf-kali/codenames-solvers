@@ -1,5 +1,5 @@
 import numpy as np  # noqa: CPY001, D100
-from codenames.old.functions import find_vector
+from codenames.old.functions import find_vector  # ty: ignore[import-not-found]
 
 # %%
 

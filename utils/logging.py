@@ -25,8 +25,8 @@ def configure_logging(  # noqa: ANN201, D103
         "openai": {"level": "INFO"},
     }
     dict_config = get_dict_config(
-        std_formatter=formatter,
-        root_log_level=level,
+        std_formatter=formatter,  # ty: ignore[invalid-argument-type]
+        root_log_level=level,  # ty: ignore[invalid-argument-type]
         # extra_handlers=handlers,
         extra_loggers=loggers,
     )

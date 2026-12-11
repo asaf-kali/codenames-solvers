@@ -1,10 +1,10 @@
 import logging  # noqa: CPY001, D100
 from typing import Optional
 
-from codenames.generic.move import ClueMove, GuessMove, Move, PassMove
+from codenames.generic.move import ClueMove, GuessMove, Move, PassMove  # ty: ignore[missing-module-member]
 from codenames.generic.player import Player, PlayerRole
-from codenames.generic.runner import GameRunner
-from codenames.generic.state import GameState
+from codenames.generic.runner import GameRunner  # ty: ignore[missing-module-member]
+from codenames.generic.state import GameState  # ty: ignore[missing-module-member]
 
 log = logging.getLogger(__name__)
 
@@ -42,7 +42,7 @@ def _print_moves(game_runner: GameRunner):  # noqa: ANN202
 
 
 def _get_player(game_runner: GameRunner, move: Move) -> Player:
-    role = PlayerRole.HINTER if isinstance(move, ClueMove) else PlayerRole.GUESSER
+    role = PlayerRole.HINTER if isinstance(move, ClueMove) else PlayerRole.GUESSER  # ty: ignore[missing-attribute]
     return game_runner.players.get_player(team=move.team, role=role)
 
 
