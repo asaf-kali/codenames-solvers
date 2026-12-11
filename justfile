@@ -137,3 +137,20 @@ wip: format
 amend: format
     git add .
     git commit --amend --no-edit --no-verify
+
+RUN := "uv run"
+
+# Install
+
+install-all:
+    uv sync --all-groups --all-extras
+
+# Lock
+
+check-lock:
+    uv lock --check
+
+# Lint
+
+check-ty:
+    {{ RUN }} ty check .
