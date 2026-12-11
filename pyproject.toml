@@ -105,11 +105,17 @@ source = [
 
 [tool.ruff]
 exclude = ["local", ".deployment", "*.ipynb"]
+line-length = 120
 
 [tool.ruff.lint]
-select = ["B", "C", "E", "F", "W"]
+select = ["ALL"]
 ignore = [
-    "E501",
+    "ERA001",
+    "RUF100",
+    "COM812",
+    "ISC001",
+    "D203",
+    "D212",
 ]
 
 [tool.black]
