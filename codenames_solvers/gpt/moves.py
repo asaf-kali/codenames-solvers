@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass  # noqa: CPY001, D100
 
 from codenames.classic.state import ClassicPlayerState
 from codenames.generic.move import GivenClue, GivenGuess
@@ -7,40 +7,40 @@ from codenames.generic.team import Team
 
 
 @dataclass
-class Move:
+class Move:  # noqa: D101
     @property
-    def team_color(self) -> Team:
-        raise NotImplementedError()
+    def team_color(self) -> Team:  # noqa: D102
+        raise NotImplementedError()  # noqa: RSE102
 
 
 @dataclass
-class ClueMove(Move):
+class ClueMove(Move):  # noqa: D101
     given_clue: GivenClue
 
     @property
-    def team_color(self) -> Team:
+    def team_color(self) -> Team:  # noqa: D102
         return self.given_clue.team
 
 
 @dataclass
-class GuessMove(Move):
+class GuessMove(Move):  # noqa: D101
     given_guess: GivenGuess
 
     @property
-    def team_color(self) -> Team:
+    def team_color(self) -> Team:  # noqa: D102
         return self.given_guess.team
 
 
 @dataclass
-class PassMove(Move):
+class PassMove(Move):  # noqa: D101
     team: Team
 
     @property
-    def team_color(self) -> Team:
+    def team_color(self) -> Team:  # noqa: D102
         return self.team
 
 
-def get_moves(state: ClassicPlayerState) -> list[Move]:
+def get_moves(state: ClassicPlayerState) -> list[Move]:  # noqa: D103
     return _get_moves(
         given_clues=state.given_clues,
         given_guesses=state.given_guesses,
@@ -74,7 +74,7 @@ def _get_moves(given_clues: list[GivenClue], given_guesses: list[GivenGuess], cu
     return moves
 
 
-def get_guesses_by_clues(
+def get_guesses_by_clues(  # noqa: D103
     given_clues: list[GivenClue], given_guesses: list[GivenGuess]
 ) -> dict[GivenClue, list[GivenGuess]]:
     guesses_by_clues: dict[GivenClue, list[GivenGuess]] = {}

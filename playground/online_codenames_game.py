@@ -1,4 +1,4 @@
-import logging
+import logging  # noqa: CPY001, D100
 import os
 
 from codenames.classic.team import ClassicTeam
@@ -31,12 +31,12 @@ model_id = ModelIdentifier(language="hebrew", model_name="skv-ft-150", is_stemme
 os.environ[MODEL_NAME_ENV_KEY] = model_id.model_name
 os.environ[IS_STEMMED_ENV_KEY] = "1" if model_id.is_stemmed else ""
 
-load_language_async(language=model_id.language)  # type: ignore
+load_language_async(language=model_id.language)  # type: ignore  # noqa: PGH003
 namecoding_language = CodenamesGameLanguage.HEBREW if model_id.language == "hebrew" else CodenamesGameLanguage.ENGLISH
 adapter = HEBREW_SUFFIX_ADAPTER if model_id.language == "hebrew" and model_id.is_stemmed else DEFAULT_MODEL_ADAPTER
 
 
-def run_online():
+def run_online():  # noqa: ANN201, D103
     log.info("Running online game...")
     online_manager = runner = None
     try:
@@ -69,7 +69,7 @@ def run_online():
         runner = online_manager.auto_start()
     except QuitGame:
         log.info("Game quit")
-    except:  # noqa
+    except:  # noqa: E722, PGH004
         log.exception("Error occurred")
     finally:
         print_results(runner)

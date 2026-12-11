@@ -1,4 +1,4 @@
-BOARD_WORDS = [
+BOARD_WORDS = [  # noqa: CPY001, D100
     "cloak",
     "kiss",
     "flood",

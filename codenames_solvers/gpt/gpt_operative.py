@@ -1,4 +1,4 @@
-import json
+import json  # noqa: CPY001, D100
 import logging
 from typing import Optional
 
@@ -8,7 +8,7 @@ from codenames.generic.board import Board
 from codenames.generic.card import Card
 from codenames.generic.move import PASS_GUESS, GivenClue, Guess
 from codenames.generic.state import OperativeState
-from openai.types.chat import ChatCompletionMessageParam
+from openai.types.chat import ChatCompletionMessageParam  # noqa: TC002
 
 from codenames_solvers.gpt.gpt_player import (
     GUESSER_TURN_COMMAND,
@@ -19,8 +19,8 @@ from codenames_solvers.gpt.gpt_player import (
 log = logging.getLogger(__name__)
 
 
-class GPTOperative(GPTPlayer, ClassicOperative):
-    def guess(self, game_state: ClassicOperativeState) -> Guess:
+class GPTOperative(GPTPlayer, ClassicOperative):  # noqa: D101
+    def guess(self, game_state: ClassicOperativeState) -> Guess:  # noqa: D102
         # legal_guesses = self.build_legal_guesses(board=game_state.board)
         # illegal_guesses = self.build_illegal_guesses(board=game_state.board)
         board_repr = self.build_board_repr(board=game_state.board)
@@ -54,20 +54,20 @@ class GPTOperative(GPTPlayer, ClassicOperative):
             result = self.generate_completion(messages=messages)
             return self.parse_guess(completion_result=result, game_state=game_state)
         except Exception as e:
-            log.exception(f"Error while generating guess: {e}")
+            log.exception(f"Error while generating guess: {e}")  # noqa: G004, TRY401
             return Guess(card_index=PASS_GUESS)
 
     @classmethod
-    def build_clue_repr(cls, clue: GivenClue) -> str:
+    def build_clue_repr(cls, clue: GivenClue) -> str:  # noqa: D102
         return f"Clue word: '{clue.formatted_word}', {clue.card_amount} cards."
 
     @classmethod
-    def build_options(cls, state: OperativeState) -> str:
+    def build_options(cls, state: OperativeState) -> str:  # noqa: D102
         legal_guesses = [card.formatted_word for card in state.board.cards if not card.revealed]
         illegal_guesses = [card.formatted_word for card in state.board.cards if card.revealed] + [
             clue.word for clue in state.given_clues
         ]
-        assert set(legal_guesses).isdisjoint(set(illegal_guesses))
+        assert set(legal_guesses).isdisjoint(set(illegal_guesses))  # noqa: S101
         options = {
             "legal_guesses": legal_guesses,
             "illegal_guesses": illegal_guesses,
@@ -89,7 +89,7 @@ class GPTOperative(GPTPlayer, ClassicOperative):
     #     return f"Illegal guesses - DO NOT provide any guess word from the following list: {joined}."
 
     @classmethod
-    def build_you_already_guesses(cls, state: OperativeState) -> Optional[str]:
+    def build_you_already_guesses(cls, state: OperativeState) -> Optional[str]:  # noqa: D102, UP045
         current_turn_guesses = [guess for guess in state.given_guesses if guess.for_clue == state.current_clue]
         if not current_turn_guesses:
             return None
@@ -98,20 +98,20 @@ class GPTOperative(GPTPlayer, ClassicOperative):
         return f"You already guessed: {joined}, DO NOT repeat any of these guesses!"
 
     @classmethod
-    def build_board_repr(cls, board: Board) -> str:
+    def build_board_repr(cls, board: Board) -> str:  # noqa: D102
         words = [_card_repr(card) for card in board.cards]
         joined = ", ".join(words)
         return f"Board cards: {joined}."
 
-    def parse_guess(self, completion_result: dict, game_state: OperativeState) -> Guess:
+    def parse_guess(self, completion_result: dict, game_state: OperativeState) -> Guess:  # noqa: D102
         data = extract_data_from_response(completion_result=completion_result)
         extra = data.get("extra")
         word = _parse_guess_word(raw=data["word"])
-        log.info(f"Parsed guess: '{word}'. Extra: {extra}")
+        log.info(f"Parsed guess: '{word}'. Extra: {extra}")  # noqa: G004
         card_index = game_state.board.find_card_index(word=word)
         guess = Guess(card_index=card_index)
         if game_state.board[card_index].revealed:
-            raise ValueError(f"Guessed card '{word}' is already revealed!")
+            raise ValueError(f"Guessed card '{word}' is already revealed!")  # noqa: EM102, TRY003
         return guess
 
 

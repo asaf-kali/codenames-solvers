@@ -1,15 +1,15 @@
-import logging
+import logging  # noqa: CPY001, D100
 from abc import ABC, abstractmethod
-from typing import Callable, Dict, List, Optional, Set
+from typing import Callable, Dict, List, Optional, Set  # noqa: UP035
 
 log = logging.getLogger(__name__)
 ExistenceChecker = Callable[[str], bool]
-FormatMapping = Dict[str, str]
+FormatMapping = Dict[str, str]  # noqa: UP006
 
 SUFFIX_LETTER_TO_NON_SUFFIX_LETTER = {
     "ך": "כ",
     "ם": "מ",
-    "ן": "נ",
+    "ן": "נ",  # noqa: RUF001
     "ף": "פ",
     "ץ": "צ",
 }
@@ -19,12 +19,12 @@ HEBREW_NON_SUFFIX_LETTERS = tuple(SUFFIX_LETTER_TO_NON_SUFFIX_LETTER.values())
 COMMON_SPLITTERS = {" ", "-", ".", "_"}
 
 
-class ModelFormatAdapter(ABC):
-    def __init__(
+class ModelFormatAdapter(ABC):  # noqa: D101
+    def __init__(  # noqa: ANN204, D107
         self,
-        existence_checker: Optional[ExistenceChecker] = None,
-        board_to_model: Optional[FormatMapping] = None,
-        splitters: Optional[Set[str]] = None,
+        existence_checker: Optional[ExistenceChecker] = None,  # noqa: UP045
+        board_to_model: Optional[FormatMapping] = None,  # noqa: UP045
+        splitters: Optional[Set[str]] = None,  # noqa: UP006, UP045
     ):
         self.checker = existence_checker
         self._board_to_model: FormatMapping = {}
@@ -34,15 +34,15 @@ class ModelFormatAdapter(ABC):
             for board, model in board_to_model.items():
                 self.cache_match(board=board, model=model)
 
-    def cache_match(self, board: str, model: str):
+    def cache_match(self, board: str, model: str):  # noqa: ANN201, D102
         self._board_to_model[board] = model
         self._model_to_board[model] = board
 
-    def clear_cache(self):
+    def clear_cache(self):  # noqa: ANN201, D102
         self._board_to_model = {}
         self._model_to_board = {}
 
-    def to_model_format(self, word: str) -> str:
+    def to_model_format(self, word: str) -> str:  # noqa: D102
         if word in self._board_to_model:
             return self._board_to_model[word]
         model_format = self._to_model_format(word)
@@ -53,7 +53,7 @@ class ModelFormatAdapter(ABC):
         self.cache_match(board=word, model=variation)
         return variation
 
-    def to_board_format(self, word: str) -> str:
+    def to_board_format(self, word: str) -> str:  # noqa: D102
         if word in self._model_to_board:
             return self._model_to_board[word]
         board_format = self._to_board_format(word)
@@ -64,7 +64,7 @@ class ModelFormatAdapter(ABC):
         """
         Given a string expression that does not exist in the model, tries to find a variation of the expression that
         exists in the model. If no variation is found, returns the original expression.
-        """
+        """  # noqa: D205
         if not self.checker:
             return expression
         for splitter in self._splitters:
@@ -75,9 +75,9 @@ class ModelFormatAdapter(ABC):
             for other_splitter in other_splitters:
                 joined = other_splitter.join(tokens)
                 if self.checker(joined):
-                    log.info(f"Found existing variation for [{expression}]: [{joined}]")
+                    log.info(f"Found existing variation for [{expression}]: [{joined}]")  # noqa: G004
                     return joined
-        log.warning(f"Could not find existing variation for [{expression}]")
+        log.warning(f"Could not find existing variation for [{expression}]")  # noqa: G004
         return expression
 
     @abstractmethod
@@ -86,14 +86,14 @@ class ModelFormatAdapter(ABC):
     @abstractmethod
     def _to_board_format(self, word: str) -> str: ...
 
-    def to_model_formats(self, word: str) -> List[str]:
+    def to_model_formats(self, word: str) -> List[str]:  # noqa: D102, UP006
         return [self.to_model_format(word)]
 
-    def to_board_formats(self, word: str) -> List[str]:
+    def to_board_formats(self, word: str) -> List[str]:  # noqa: D102, UP006
         return [self.to_board_format(word)]
 
 
-class DefaultFormatAdapter(ModelFormatAdapter):
+class DefaultFormatAdapter(ModelFormatAdapter):  # noqa: D101
     def _to_model_format(self, word: str) -> str:
         return word.replace(". ", ".").lower()
 
@@ -101,21 +101,21 @@ class DefaultFormatAdapter(ModelFormatAdapter):
         return word
 
 
-def replace_to_non_suffix_letter(word: str) -> str:
+def replace_to_non_suffix_letter(word: str) -> str:  # noqa: D103
     if not word.endswith(HEBREW_SUFFIX_LETTERS):
         return word
     suffix_letter = word[-1]
     return word[:-1] + SUFFIX_LETTER_TO_NON_SUFFIX_LETTER[suffix_letter]
 
 
-def replace_to_suffix_letter(word: str) -> str:
+def replace_to_suffix_letter(word: str) -> str:  # noqa: D103
     if not word.endswith(HEBREW_NON_SUFFIX_LETTERS):
         return word
     non_suffix_letter = word[-1]
     return word[:-1] + NON_SUFFIX_LETTER_TO_SUFFIX_LETTER[non_suffix_letter]
 
 
-class HebrewSuffixAdapter(ModelFormatAdapter):
+class HebrewSuffixAdapter(ModelFormatAdapter):  # noqa: D101
     def _to_model_format(self, word: str) -> str:
         return replace_to_non_suffix_letter(word)
 

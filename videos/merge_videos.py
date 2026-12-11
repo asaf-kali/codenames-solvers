@@ -1,4 +1,4 @@
-from moviepy.editor import CompositeVideoClip, VideoFileClip
+from moviepy.editor import CompositeVideoClip, VideoFileClip  # noqa: CPY001, D100
 
 # %%
 manim_video = VideoFileClip("media/videos/explanation/1080p60/KalirmozExplanation.mp4")

@@ -1,4 +1,4 @@
-import logging
+import logging  # noqa: CPY001, D100
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -18,8 +18,8 @@ from codenames_solvers.models import (
 log = logging.getLogger(__name__)
 
 
-class ModelAwareCliOperative(CLIOperative):
-    def __init__(
+class ModelAwareCliOperative(CLIOperative):  # noqa: D101
+    def __init__(  # noqa: ANN204, D107
         self,
         name: str,
         team: Team,
@@ -30,14 +30,14 @@ class ModelAwareCliOperative(CLIOperative):
         self.model: KeyedVectors = model
         self.model_adapter = model_adapter
 
-    def on_game_start(self, board: Board):
+    def on_game_start(self, board: Board):  # noqa: ANN201, D102
         self.model = load_language(language=board.language)
 
-    def guess(self, game_state: OperativeState) -> Guess:
+    def guess(self, game_state: OperativeState) -> Guess:  # noqa: D102
         self.show_sims(game_state)
         return super().guess(game_state)
 
-    def show_sims(self, game_state: OperativeState):
+    def show_sims(self, game_state: OperativeState):  # noqa: ANN201, D102
         current_clue_word = game_state.current_clue.formatted_word
         model_formatted_clue = self.model_format(current_clue_word)
         sims = []
@@ -56,7 +56,7 @@ class ModelAwareCliOperative(CLIOperative):
         fig, ax = plt.subplots()  # pylint disable=invalid-name
         sims_to_show = np.zeros((5, 5))
         # Loop over data dimensions and create text annotations.
-        for i, (ann, sim) in enumerate(zip(annotations, sims, strict=True)):  # type: ignore
+        for i, (ann, sim) in enumerate(zip(annotations, sims, strict=True)):  # type: ignore  # noqa: PGH003
             row = i // 5
             col = i % 5
             sims_to_show[row, col] = sim
@@ -64,12 +64,12 @@ class ModelAwareCliOperative(CLIOperative):
         ax.imshow(sims_to_show)
         title = f"{model_formatted_clue[::-1]}:{game_state.current_clue.card_amount}"
         ax.set_title(title)
-        plt.grid(False)
+        plt.grid(False)  # noqa: FBT003
         fig.set_size_inches(10, 10)
         plt.show(block=True)
 
-    def model_format(self, word: str) -> str:
+    def model_format(self, word: str) -> str:  # noqa: D102
         return self.model_adapter.to_model_format(word)
 
-    def board_format(self, word: str) -> str:
+    def board_format(self, word: str) -> str:  # noqa: D102
         return self.model_adapter.to_board_format(word)

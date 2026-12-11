@@ -1,7 +1,7 @@
-import json
+import json  # noqa: CPY001, D100
 import logging
 import re
-from typing import List, Optional
+from typing import List, Optional  # noqa: UP035
 
 from codenames.classic.player import ClassicPlayer
 from codenames.classic.score import Score
@@ -23,8 +23,8 @@ HINTER_TURN_COMMAND = INSTRUCTIONS["spymaster_turn_command"]
 GUESSER_TURN_COMMAND = INSTRUCTIONS["operative_turn_command"]
 
 
-class GPTPlayer(ClassicPlayer):
-    def __init__(
+class GPTPlayer(ClassicPlayer):  # noqa: D101
+    def __init__(  # noqa: ANN204, D107
         self,
         name: str,
         api_key: str,
@@ -39,14 +39,14 @@ class GPTPlayer(ClassicPlayer):
         self.temperature = temperature
 
     @property
-    def role(self) -> str:
+    def role(self) -> str:  # noqa: D102
         return "spymaster" if isinstance(self, Spymaster) else "operative"
 
-    def build_team_repr(self):
+    def build_team_repr(self):  # noqa: ANN201, D102
         return f"You are the {self.team} team {self.role}."
 
     @classmethod
-    def build_score_repr(cls, score: Score) -> str:
+    def build_score_repr(cls, score: Score) -> str:  # noqa: D102
         return (
             f"The current score is: "
             f"Red: {score.red.revealed}/{score.red.total}, "
@@ -54,8 +54,8 @@ class GPTPlayer(ClassicPlayer):
         )
 
     @classmethod
-    def build_moves_repr(cls, state: ClassicPlayerState) -> Optional[str]:
-        moves: List[Move] = get_moves(state)
+    def build_moves_repr(cls, state: ClassicPlayerState) -> Optional[str]:  # noqa: D102, UP045
+        moves: List[Move] = get_moves(state)  # noqa: UP006
         if not moves:
             return None
         moves_repr = []
@@ -68,7 +68,7 @@ class GPTPlayer(ClassicPlayer):
                 moves_repr.append(pass_repr(move=move))
         return "\n".join(moves_repr)
 
-    def generate_completion(self, messages: List[ChatCompletionMessageParam]) -> dict:
+    def generate_completion(self, messages: List[ChatCompletionMessageParam]) -> dict:  # noqa: D102, UP006
         log.debug("Sending completion request", extra={"payload_size": len(str(messages)), "messages": messages})
         completion = self.client.chat.completions.create(
             model=self.model_name,
@@ -77,32 +77,32 @@ class GPTPlayer(ClassicPlayer):
         )
         response = completion.model_dump()
         usage = response.get("usage")
-        log.debug(f"Got completion response, usage: {usage}", extra={"response": response})
+        log.debug(f"Got completion response, usage: {usage}", extra={"response": response})  # noqa: G004
         return response
 
 
-def extract_data_from_response(completion_result: dict) -> dict:
+def extract_data_from_response(completion_result: dict) -> dict:  # noqa: D103
     response_content: str = completion_result["choices"][0]["message"]["content"]
     data_raw = find_json_in_string(response_content)
-    log.debug(f"Parsing content: {data_raw}")
+    log.debug(f"Parsing content: {data_raw}")  # noqa: G004
     data = json.loads(data_raw)
-    return data
+    return data  # noqa: RET504
 
 
-def find_json_in_string(data: str) -> str:
+def find_json_in_string(data: str) -> str:  # noqa: D103
     match = re.search(r"\{.*}", data)
     if match:
         return match.group(0)
-    raise ValueError("No JSON found in string")
+    raise ValueError("No JSON found in string")  # noqa: EM101, TRY003
 
 
-def clue_repr(clue: GivenClue) -> str:
+def clue_repr(clue: GivenClue) -> str:  # noqa: D103
     return f"{clue.team} spymaster said: '{clue.word}', {clue.card_amount} cards."
 
 
-def guess_repr(guess: GivenGuess) -> str:
+def guess_repr(guess: GivenGuess) -> str:  # noqa: D103
     return f"{guess.team} operative said: {guess}."
 
 
-def pass_repr(move: PassMove) -> str:
+def pass_repr(move: PassMove) -> str:  # noqa: D103
     return f"{move.team} team operative passed the turn."

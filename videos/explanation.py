@@ -1,4 +1,4 @@
-# flake8: noqa
+# flake8: noqa  # noqa: PGH004
 # type: ignore
 import os
 import random

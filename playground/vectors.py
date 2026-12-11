@@ -1,4 +1,4 @@
-import numpy as np
+import numpy as np  # noqa: CPY001, D100
 
 from codenames_solvers.models import load_language
 

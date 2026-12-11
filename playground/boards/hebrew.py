@@ -1,4 +1,4 @@
-from codenames.boards.hebrew import HEBREW_WORDS
+from codenames.boards.hebrew import HEBREW_WORDS  # noqa: CPY001, D100
 from codenames.game.board import Board
 
 HEBREW_BOARDS = [Board.from_vocabulary(language="hebrew", vocabulary=HEBREW_WORDS, seed=i) for i in range(10)]
