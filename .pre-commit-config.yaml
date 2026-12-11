@@ -16,14 +16,14 @@ repos:
         entry: "just check-ruff"
         language: system
         pass_filenames: false
-      - id: check-black
-        name: check black formatting
-        entry: "just check-black"
+      - id: check-format
+        name: check ruff formatting
+        entry: "just check-format"
         language: system
         pass_filenames: false
-      - id: check-isort
-        name: check isort formatting
-        entry: "just check-isort"
+      - id: check-ty
+        name: check ty typing
+        entry: "just check-ty"
         language: system
         pass_filenames: false
       - id: check-mypy
