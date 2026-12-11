@@ -19,25 +19,25 @@ log = logging.getLogger(__name__)
 
 
 class ModelAwareCliOperative(CLIOperative):
-    def __init__(  # noqa: ANN204
+    def __init__(
         self,
         name: str,
         team: Team,
         model: KeyedVectors = None,  # ty: ignore[invalid-parameter-default]
         model_adapter: ModelFormatAdapter = DEFAULT_MODEL_ADAPTER,
-    ):
+    ) -> None:
         super().__init__(name=name, team=team)
         self.model: KeyedVectors = model
         self.model_adapter = model_adapter
 
-    def on_game_start(self, board: Board):  # noqa: ANN201
+    def on_game_start(self, board: Board) -> None:
         self.model = load_language(language=board.language)
 
     def guess(self, game_state: OperativeState) -> Guess:
         self.show_sims(game_state)
         return super().guess(game_state)
 
-    def show_sims(self, game_state: OperativeState):  # noqa: ANN201
+    def show_sims(self, game_state: OperativeState) -> None:
         current_clue_word = game_state.current_clue.formatted_word
         model_formatted_clue = self.model_format(current_clue_word)
         sims = []

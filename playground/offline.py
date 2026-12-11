@@ -41,7 +41,7 @@ load_model_async(model_id)
 GPT_API_KEY = os.getenv("OPENAI_API_KEY", "")
 
 
-def run_offline(board: Board = boards[1]):  # noqa: ANN201, F405
+def run_offline(board: Board = boards[1]) -> None:  # noqa: F405
     log.info("Running offline game...")
     game_runner = None
     try:

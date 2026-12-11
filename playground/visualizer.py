@@ -8,7 +8,7 @@ ORIGINAL_SCRIPT_NAME = "https://cdnjs.cloudflare.com/ajax/libs/vis/4.16.1/vis-ne
 LOCAL_SCRIPT_NAME = "visualizer/vis-network.min.js"
 
 
-def render(nx_graph: nx.Graph):  # noqa: ANN201
+def render(nx_graph: nx.Graph) -> None:
     nt = Network("900px", "900px")
     nt.from_nx(nx_graph)
     nt.show_buttons(filter_="physics")
@@ -21,7 +21,7 @@ def render(nx_graph: nx.Graph):  # noqa: ANN201
     webbrowser.open(RENDERED_FILE_NAME)
 
 
-def pretty_print_similarities(results: list[tuple[str, float]]):  # noqa: ANN201
+def pretty_print_similarities(results: list[tuple[str, float]]) -> None:
     for result in results:
         word, grade = result
         print(f"{grade:.3f}: {word}")  # noqa: T201

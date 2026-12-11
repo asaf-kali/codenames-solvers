@@ -1,5 +1,5 @@
 import logging
-from typing import Callable  # noqa: UP035
+from collections.abc import Callable
 from uuid import uuid4
 
 import numpy as np
@@ -47,7 +47,7 @@ def default_proposal_grade_calculator(proposal: Proposal) -> float:
 
 
 class NaiveSpymaster[C: CardColor, T: Team, S: SpymasterState](NaivePlayer[C, T], Spymaster[C, T, S]):
-    def __init__(  # noqa: ANN204, PLR0913, PLR0917
+    def __init__(  # noqa: PLR0913, PLR0917
         self,
         name: str,
         team: T,
@@ -58,7 +58,7 @@ class NaiveSpymaster[C: CardColor, T: Team, S: SpymasterState](NaivePlayer[C, T]
         max_group_size: int = 4,
         gradual_distances_filter_active: bool = True,  # noqa: FBT001, FBT002
         proposal_grade_calculator: Callable[[Proposal], float] = default_proposal_grade_calculator,
-    ):
+    ) -> None:
         super().__init__(
             name=name,
             team=team,
@@ -75,7 +75,7 @@ class NaiveSpymaster[C: CardColor, T: Team, S: SpymasterState](NaivePlayer[C, T]
     def pick_best_proposal(cls, proposals: list[Proposal]) -> Proposal:
         log.debug(f"Got {len(proposals)} proposals.")  # noqa: G004
         if len(proposals) == 0:
-            raise NoProposalsFound()  # noqa: RSE102
+            raise NoProposalsFound
         print_top_n = 5
         proposals.sort(key=lambda proposal: -proposal.grade)
         best_ton_n_repr = "\n".join(str(p) for p in proposals[:print_top_n])
@@ -126,4 +126,5 @@ def _get_proposal_colors(state: SpymasterState) -> ProposalColors:
             neutral=DuetColor.NEUTRAL,
             assassin=DuetColor.ASSASSIN,
         )
-    raise NotImplementedError(f"Unsupported state type: {type(state)}")  # noqa: EM102
+    msg = f"Unsupported state type: {type(state)}"
+    raise NotImplementedError(msg)

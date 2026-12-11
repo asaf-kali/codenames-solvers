@@ -27,5 +27,4 @@ class NaiveOperative[C: CardColor, T: Team, S: OperativeState](NaivePlayer[C, T]
             guess_idx = game_state.board.find_card_index(board_guess_word)
         except CardNotFoundError:
             guess_idx = game_state.board.find_card_index(model_guess_word)
-        guess = Guess(card_index=guess_idx)
-        return guess  # noqa: RET504
+        return Guess(card_index=guess_idx)

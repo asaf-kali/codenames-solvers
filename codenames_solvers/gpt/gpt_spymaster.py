@@ -1,5 +1,6 @@
 import logging
 import random
+from typing import TYPE_CHECKING
 
 from codenames.classic.color import ClassicColor
 from codenames.classic.player import ClassicSpymaster
@@ -9,13 +10,15 @@ from codenames.generic.move import Clue, GivenClue
 from codenames.generic.state import SpymasterState
 from codenames.generic.team import Team
 from codenames.utils.vocabulary.english import ENGLISH_WORDS
-from openai.types.chat import ChatCompletionMessageParam  # noqa: TC002
 
 from codenames_solvers.gpt.gpt_player import (
     HINTER_TURN_COMMAND,
     GPTPlayer,
     extract_data_from_response,
 )
+
+if TYPE_CHECKING:
+    from openai.types.chat import ChatCompletionMessageParam
 
 log = logging.getLogger(__name__)
 
@@ -60,7 +63,7 @@ class GPTSpymaster(GPTPlayer, ClassicSpymaster):
             result = self.generate_completion(messages=messages)
             clue = self.parse_clue(completion_result=result)
         except Exception as e:  # pylint: disable=broad-except
-            log.error("Error while generating clue", exc_info=e)  # noqa: TRY400
+            log.exception("Error while generating clue", exc_info=e)
             return Clue(word=_random_english_word(), card_amount=1)
         if clue.word in game_state.illegal_clue_words:
             log.warning(f"Generated a clue that is not allowed: {clue}")  # noqa: G004
@@ -68,10 +71,11 @@ class GPTSpymaster(GPTPlayer, ClassicSpymaster):
         self._verify_clue(clue=clue, game_state=game_state)
         return clue
 
-    def _verify_clue(self, clue: Clue, game_state: ClassicSpymasterState):  # noqa: ANN202
+    def _verify_clue(self, clue: Clue, game_state: ClassicSpymasterState) -> None:
         good_clue = True
         if not clue.for_words:
-            raise ValueError(f"Clue {clue} does not refer to any word")  # noqa: EM102, TRY003
+            msg = f"Clue {clue} does not refer to any word"
+            raise ValueError(msg)
         for word in clue.for_words:
             if not self._card_valid_for_clue(clue=clue, game_state=game_state, word=word):
                 good_clue = False
@@ -145,7 +149,8 @@ class GPTSpymaster(GPTPlayer, ClassicSpymaster):
         if len(parts) == 1:
             return word
         if len(parts) > 2:  # noqa: PLR2004
-            raise ValueError(f"Clue word must be a single word or a two-word phrase, got: {word}")  # noqa: EM102, TRY003
+            msg = f"Clue word must be a single word or a two-word phrase, got: {word}"
+            raise ValueError(msg)
         second = parts[1]
         if not second.isnumeric():
             return word

@@ -16,7 +16,7 @@ DEFAULT_MODEL_NAME = "wiki-50"
 model_cache = ModelCache()
 
 
-def set_language_data_folder(language_data_folder: str):  # noqa: ANN201
+def set_language_data_folder(language_data_folder: str) -> None:
     model_cache.language_data_folder = language_data_folder
 
 
@@ -28,7 +28,7 @@ def load_model(model_identifier: ModelIdentifier) -> KeyedVectors:
     return model_cache.load_model(model_identifier)
 
 
-def load_model_async(model_identifier: ModelIdentifier):  # noqa: ANN201
+def load_model_async(model_identifier: ModelIdentifier) -> None:
     thread = Thread(target=load_model, args=(model_identifier,))
     thread.start()
 
@@ -42,7 +42,7 @@ def load_language(language: str, model_name: str | None = None, is_stemmed: bool
     return load_model(model_identifier)
 
 
-def load_language_async(language: str, model_name: str | None = None, is_stemmed: bool | None = None):  # noqa: ANN201, FBT001
+def load_language_async(language: str, model_name: str | None = None, is_stemmed: bool | None = None) -> None:  # noqa: FBT001
     thread = Thread(target=load_language, args=(language, model_name, is_stemmed), daemon=True)
     thread.start()
 

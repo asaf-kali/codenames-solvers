@@ -8,7 +8,7 @@ from codenames.generic.state import GameState  # ty: ignore[missing-module-membe
 log = logging.getLogger(__name__)
 
 
-def print_results(game_runner: GameRunner | None):  # noqa: ANN201
+def print_results(game_runner: GameRunner | None) -> None:
     if game_runner is None or game_runner.state is None:
         return
     state = game_runner.state
@@ -17,12 +17,12 @@ def print_results(game_runner: GameRunner | None):  # noqa: ANN201
     _print_result(state)
 
 
-def _print_board(state: GameState):  # noqa: ANN202
+def _print_board(state: GameState) -> None:
     log.info("")
     log.info(f"\n{state.board}")  # noqa: G004
 
 
-def _print_moves(game_runner: GameRunner):  # noqa: ANN202
+def _print_moves(game_runner: GameRunner) -> None:
     log.info("")
     log.info("Game moves:")
     hint_count = 0
@@ -45,7 +45,7 @@ def _get_player(game_runner: GameRunner, move: Move) -> Player:
     return game_runner.players.get_player(team=move.team, role=role)
 
 
-def _print_result(state: GameState):  # noqa: ANN202
+def _print_result(state: GameState) -> None:
     red_score = len([card for card in state.board.red_cards if card.revealed])
     blue_score = len([card for card in state.board.blue_cards if card.revealed])
     log.info("")

@@ -10,7 +10,7 @@ from codenames.generic.team import Team
 class Move:
     @property
     def team_color(self) -> Team:
-        raise NotImplementedError()  # noqa: RSE102
+        raise NotImplementedError
 
 
 @dataclass

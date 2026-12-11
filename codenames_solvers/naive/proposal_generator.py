@@ -1,7 +1,7 @@
 import itertools
 import logging
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
-from typing import Callable, Iterable  # noqa: UP035
 
 import editdistance
 import numpy as np
@@ -208,7 +208,7 @@ class NaiveProposalsGenerator:
     def proposal_from_similarity(
         self, word_group: WordGroup, group_indices: np.ndarray, similarity: Similarity
     ) -> Proposal | None:
-        clue, similarity_score = similarity  # pylint: disable=unused-variable  # noqa: RUF059
+        clue, _similarity_score = similarity  # pylint: disable=unused-variable
         # word = format_word(word)
         filter_expressions = self.game_state.illegal_clue_words
         if self.should_filter_clue(clue=clue, word_group=word_group, filter_expressions=filter_expressions):
@@ -279,7 +279,7 @@ class NaiveProposalsGenerator:
         return pass_thresholds or really_good
 
 
-def _format_dict_floats(data: dict):  # noqa: ANN202
+def _format_dict_floats(data: dict) -> None:
     """
     Formats all floats in the dict to 3 digits after the decimal point, in-place, recursively.
     """

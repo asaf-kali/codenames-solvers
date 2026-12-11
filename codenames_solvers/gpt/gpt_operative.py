@@ -1,5 +1,6 @@
 import json
 import logging
+from typing import TYPE_CHECKING
 
 from codenames.classic.player import ClassicOperative
 from codenames.classic.state import ClassicOperativeState
@@ -7,13 +8,15 @@ from codenames.generic.board import Board
 from codenames.generic.card import Card
 from codenames.generic.move import PASS_GUESS, GivenClue, Guess
 from codenames.generic.state import OperativeState
-from openai.types.chat import ChatCompletionMessageParam  # noqa: TC002
 
 from codenames_solvers.gpt.gpt_player import (
     GUESSER_TURN_COMMAND,
     GPTPlayer,
     extract_data_from_response,
 )
+
+if TYPE_CHECKING:
+    from openai.types.chat import ChatCompletionMessageParam
 
 log = logging.getLogger(__name__)
 
@@ -110,7 +113,8 @@ class GPTOperative(GPTPlayer, ClassicOperative):
         card_index = game_state.board.find_card_index(word=word)
         guess = Guess(card_index=card_index)
         if game_state.board[card_index].revealed:
-            raise ValueError(f"Guessed card '{word}' is already revealed!")  # noqa: EM102, TRY003
+            msg = f"Guessed card '{word}' is already revealed!"
+            raise ValueError(msg)
         return guess
 
 

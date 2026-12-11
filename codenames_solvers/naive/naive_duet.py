@@ -7,7 +7,7 @@ from codenames.generic.player import Operative, Spymaster
 
 
 class UnifiedDuetPlayer(DuetPlayer):
-    def __init__(self, name: str, spymaster: Spymaster, operative: Operative):  # noqa: ANN204
+    def __init__(self, name: str, spymaster: Spymaster, operative: Operative) -> None:
         super().__init__(name, team=DuetTeam.MAIN)
         self.spymaster = spymaster
         self.operative = operative
@@ -18,14 +18,14 @@ class UnifiedDuetPlayer(DuetPlayer):
     def guess(self, game_state: DuetOperativeState) -> Guess:
         return self.operative.guess(game_state)
 
-    def on_game_start(self, board: Board):  # noqa: ANN201
+    def on_game_start(self, board: Board) -> None:
         self.spymaster.on_game_start(board)
         self.operative.on_game_start(board)
 
-    def on_clue_given(self, given_clue: GivenClue):  # noqa: ANN201
+    def on_clue_given(self, given_clue: GivenClue) -> None:
         self.spymaster.on_clue_given(given_clue)
         self.operative.on_clue_given(given_clue)
 
-    def on_guess_given(self, given_guess: GivenGuess):  # noqa: ANN201
+    def on_guess_given(self, given_guess: GivenGuess) -> None:
         self.spymaster.on_guess_given(given_guess)
         self.operative.on_guess_given(given_guess)

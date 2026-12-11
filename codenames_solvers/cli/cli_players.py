@@ -47,5 +47,5 @@ class CLIOperative(Operative):
         return Guess(card_index=index)
 
 
-def print_board(board: Board):  # noqa: ANN201
+def print_board(board: Board) -> None:
     print("\n", board.printable_string, "\n", sep="")  # noqa: T201

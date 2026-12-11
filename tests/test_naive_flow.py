@@ -30,7 +30,7 @@ def mock_load_word2vec_format(*args, **kwargs):  # noqa: ANN002, ANN003, ANN201,
 
 @pytest.mark.slow
 @mock.patch("gensim.models.KeyedVectors.load", new=mock_load_word2vec_format)
-def test_complete_naive_flow_classic(classic_board: ClassicBoard):  # noqa: ANN201
+def test_complete_naive_flow_classic(classic_board: ClassicBoard) -> None:
     blue_spymaster = NaiveSpymaster("Leonardo", team=ClassicTeam.BLUE)
     blue_operative = NaiveOperative("Bard", team=ClassicTeam.BLUE)
     red_spymaster = NaiveSpymaster("Adam", team=ClassicTeam.RED)
@@ -45,7 +45,7 @@ def test_complete_naive_flow_classic(classic_board: ClassicBoard):  # noqa: ANN2
 
 @pytest.mark.slow
 @mock.patch("gensim.models.KeyedVectors.load", new=mock_load_word2vec_format)
-def test_complete_naive_flow_duet(duet_board_small: DuetBoard, duet_board_small_dual: DuetBoard):  # noqa: ANN201
+def test_complete_naive_flow_duet(duet_board_small: DuetBoard, duet_board_small_dual: DuetBoard) -> None:
     spymaster = NaiveSpymaster(name="", team=DuetTeam.MAIN)
     operative = NaiveOperative(name="", team=DuetTeam.MAIN)
     player_a = UnifiedDuetPlayer(name="Alice", spymaster=spymaster, operative=operative)

@@ -10,7 +10,7 @@ from codenames_solvers.cli import CLIOperative, CLISpymaster
 
 
 @patch("builtins.input")
-def test_cli_players_game(mock_input, classic_board: ClassicBoard):  # noqa: ANN001, ANN201
+def test_cli_players_game(mock_input, classic_board: ClassicBoard) -> None:  # noqa: ANN001
     blue_spymaster = CLISpymaster("Leonardo", team=ClassicTeam.BLUE)
     blue_operative = CLIOperative("Bard", team=ClassicTeam.BLUE)
     red_spymaster = CLISpymaster("Adam", team=ClassicTeam.RED)

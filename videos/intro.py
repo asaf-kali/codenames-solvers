@@ -3,7 +3,7 @@ from manimlib import BLUE, RED  # ty: ignore[import-not-found]
 
 
 class Intro(Scene):
-    def construct(self):  # noqa: ANN201
+    def construct(self) -> None:
         t1 = Text("Code Names Algorithm", color=BLUE)
         t2 = Text("by the Kali brothers", color=RED).scale(0.8).next_to(t1, DOWN)
         self.play(Write(t1))

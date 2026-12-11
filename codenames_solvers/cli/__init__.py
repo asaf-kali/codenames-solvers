@@ -1,1 +1,1 @@
-from .cli_players import CLISpymaster, CLIOperative  # noqa: F401, I001
+from .cli_players import CLIOperative, CLISpymaster  # noqa: F401

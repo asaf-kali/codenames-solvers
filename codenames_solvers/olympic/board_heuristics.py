@@ -3,10 +3,9 @@ from typing import NamedTuple
 import numpy as np
 from codenames.generic.card import CardColor
 from gensim.models import KeyedVectors
-from typing_extensions import TypeAlias  # noqa: UP035
 
-SimilaritiesMatrix: TypeAlias = np.ndarray  # noqa: UP040
-HeuristicsTensor: TypeAlias = np.ndarray  # noqa: UP040
+type SimilaritiesMatrix = np.ndarray
+type HeuristicsTensor = np.ndarray
 
 
 def get_card_color_index(card_color: CardColor) -> int:
@@ -20,8 +19,7 @@ def get_card_color_index(card_color: CardColor) -> int:
 
 def normalize_vectors(u: np.ndarray) -> np.ndarray:
     norms = np.linalg.norm(u, axis=1)
-    normalized = np.divide(u.T, norms).T
-    return normalized  # noqa: RET504
+    return np.divide(u.T, norms).T
 
 
 def cosine_similarity(u: np.ndarray, v: np.ndarray) -> SimilaritiesMatrix:
@@ -41,7 +39,7 @@ class HeuristicsResult(NamedTuple):
 
 
 class HeuristicsCalculator:
-    def __init__(  # noqa: ANN204, PLR0913, PLR0917
+    def __init__(  # noqa: PLR0913, PLR0917
         self,
         model: KeyedVectors,
         board_words: list[str],
@@ -49,7 +47,7 @@ class HeuristicsCalculator:
         team_card_color: CardColor,
         alpha: float,
         delta: float,
-    ):
+    ) -> None:
         self.model = model
         self.board_words = board_words
         self.current_heuristic = current_heuristic
@@ -65,8 +63,7 @@ class HeuristicsCalculator:
         """
         vocabulary_vectors = self.model[vocabulary]
         board_vectors = np.array([self.model[word] for word in self.board_words])
-        cosine_similarities = cosine_similarity(board_vectors, vocabulary_vectors)
-        return cosine_similarities  # noqa: RET504
+        return cosine_similarity(board_vectors, vocabulary_vectors)
 
     def calculate_heuristics_for_vocabulary(self, vocabulary: list[str]) -> HeuristicsResult:
         similarities = self.calculate_similarities_to_board(vocabulary=vocabulary)
@@ -89,5 +86,4 @@ class HeuristicsCalculator:
         # TODO: Alpha can be negative, think about how to treat this.  # noqa: FIX002, TD002, TD003
 
         result = futures + self.delta + alpha
-        normalized_result = result / result.sum(axis=2)[:, :, None]
-        return normalized_result  # noqa: RET504
+        return result / result.sum(axis=2)[:, :, None]

@@ -7,6 +7,5 @@ PROMPTS_FILE_NAME = "prompts.json"
 
 def load_instructions() -> dict:
     file_path = os.path.join(CURRENT_DIRECTORY, PROMPTS_FILE_NAME)  # noqa: PTH118
-    with open(file_path, "r") as file:  # pylint disable=unspecified-encoding  # noqa: PTH123, UP015
-        data = json.load(file)
-    return data  # noqa: RET504
+    with open(file_path) as file:  # pylint disable=unspecified-encoding  # noqa: PTH123
+        return json.load(file)

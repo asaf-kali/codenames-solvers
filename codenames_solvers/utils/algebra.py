@@ -1,4 +1,5 @@
-from typing import Sequence, Union  # noqa: UP035
+from collections.abc import Sequence
+from typing import Union
 
 import numpy as np
 import pandas as pd
@@ -21,14 +22,13 @@ def cosine_similarity_with_vector(u: np.ndarray, v: np.ndarray) -> float:  # typ
 def cosine_similarity(
     u: np.ndarray,
     v: Array,  # type: ignore  # noqa: PGH003
-) -> Union[float, np.ndarray]:  # type: ignore  # noqa: PGH003, UP007
+) -> float | np.ndarray:  # type: ignore  # noqa: PGH003
     if isinstance(v, pd.Series):
         return cosine_similarity_with_vectors(u, v)  # ty: ignore[invalid-argument-type]
-    else:  # noqa: RET505
-        return cosine_similarity_with_vector(u, v)  # type: ignore  # noqa: PGH003
+    return cosine_similarity_with_vector(u, v)  # type: ignore  # noqa: PGH003
 
 
-def cosine_distance(u: np.ndarray, v: Array) -> Union[np.ndarray, float]:  # type: ignore  # noqa: PGH003, UP007
+def cosine_distance(u: np.ndarray, v: Array) -> np.ndarray | float:  # type: ignore  # noqa: PGH003
     return (1 - cosine_similarity(u, v)) / 2  # type: ignore  # noqa: PGH003
 
 
@@ -36,8 +36,7 @@ def normalize_vector(v):  # noqa: ANN001, ANN201
     r = np.linalg.norm(v)
     if r == 0:
         return v
-    else:  # noqa: RET505
-        return v / r
+    return v / r
 
 
 def single_gram_schmidt(v: np.ndarray, u: np.ndarray) -> tuple[np.ndarray, np.ndarray]:  # type: ignore  # noqa: PGH003
@@ -69,7 +68,7 @@ def vec_to_rotation(v, t):  # noqa: ANN001, ANN201
     v = normalize_vector(v)
     cos_t = np.cos(t)
     sin_t = np.sin(t)
-    R = np.array(  # noqa: N806
+    return np.array(
         [
             [
                 cos_t + (1 - cos_t) * v[0] ** 2,
@@ -88,4 +87,3 @@ def vec_to_rotation(v, t):  # noqa: ANN001, ANN201
             ],
         ]
     )
-    return R  # noqa: RET504

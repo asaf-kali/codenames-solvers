@@ -1,6 +1,6 @@
 import logging
 from abc import ABC, abstractmethod
-from typing import Callable  # noqa: UP035
+from collections.abc import Callable
 
 log = logging.getLogger(__name__)
 ExistenceChecker = Callable[[str], bool]
@@ -20,12 +20,12 @@ COMMON_SPLITTERS = {" ", "-", ".", "_"}
 
 
 class ModelFormatAdapter(ABC):
-    def __init__(  # noqa: ANN204
+    def __init__(
         self,
         existence_checker: ExistenceChecker | None = None,
         board_to_model: FormatMapping | None = None,
         splitters: set[str] | None = None,
-    ):
+    ) -> None:
         self.checker = existence_checker
         self._board_to_model: FormatMapping = {}
         self._model_to_board: FormatMapping = {}
@@ -34,11 +34,11 @@ class ModelFormatAdapter(ABC):
             for board, model in board_to_model.items():
                 self.cache_match(board=board, model=model)
 
-    def cache_match(self, board: str, model: str):  # noqa: ANN201
+    def cache_match(self, board: str, model: str) -> None:
         self._board_to_model[board] = model
         self._model_to_board[model] = board
 
-    def clear_cache(self):  # noqa: ANN201
+    def clear_cache(self) -> None:
         self._board_to_model = {}
         self._model_to_board = {}
 

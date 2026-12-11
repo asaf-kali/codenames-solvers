@@ -15,13 +15,10 @@ print("loaded original model")  # noqa: T201
 # %% function to filter out trash words:
 
 
-def words_filter(x: str):  # noqa: ANN201
+def words_filter(x: str) -> bool:
     patterns = r"^[a-zA-Z\.]+$"
     only_dots_pattern = r"^\.*$"
-    if re.match(patterns, x) is None or re.match(only_dots_pattern, x) is not None:  # noqa: SIM103
-        return False
-    else:  # noqa: RET505
-        return True
+    return not (re.match(patterns, x) is None or re.match(only_dots_pattern, x) is not None)
 
 
 # %% create two lists of cleaned data:

@@ -36,7 +36,7 @@ namecoding_language = CodenamesGameLanguage.HEBREW if model_id.language == "hebr
 adapter = HEBREW_SUFFIX_ADAPTER if model_id.language == "hebrew" and model_id.is_stemmed else DEFAULT_MODEL_ADAPTER
 
 
-def run_online():  # noqa: ANN201
+def run_online() -> None:
     log.info("Running online game...")
     online_manager = runner = None
     try:

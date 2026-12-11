@@ -13,18 +13,18 @@ log = logging.getLogger(__name__)
 
 
 class ModelLoadError(Exception):
-    def __init__(self, model_identifier: ModelIdentifier, message: str):  # noqa: ANN204
+    def __init__(self, model_identifier: ModelIdentifier, message: str) -> None:
         self.model_identifier = model_identifier
         super().__init__(f"Failed to load model {model_identifier}: {message}")
 
 
 class ModelNotFoundError(ModelLoadError):
-    def __init__(self, model_identifier: ModelIdentifier):  # noqa: ANN204
+    def __init__(self, model_identifier: ModelIdentifier) -> None:
         super().__init__(model_identifier, "Model not found")
 
 
 class ModelCache:
-    def __init__(self, language_data_folder: str = "~/.cache/language_data"):  # noqa: ANN204
+    def __init__(self, language_data_folder: str = "~/.cache/language_data") -> None:
         self.language_data_folder = language_data_folder
         self._cache: dict[ModelIdentifier, KeyedVectors] = {}
         self._main_lock = Lock()
@@ -32,13 +32,11 @@ class ModelCache:
 
     def _get_model_lock(self, model_identifier: ModelIdentifier) -> Lock:
         with self._main_lock:
-            model_lock = self._model_locks.setdefault(model_identifier, Lock())
-        return model_lock  # noqa: RET504
+            return self._model_locks.setdefault(model_identifier, Lock())
 
     def get_loaded_model_ids(self) -> set[ModelIdentifier]:
         with self._main_lock:
-            keys = set(self._cache.keys())
-        return keys  # noqa: RET504
+            return set(self._cache.keys())
 
     def is_loaded(self, model_identifier: ModelIdentifier) -> bool:
         return model_identifier in self._cache
@@ -74,10 +72,7 @@ def load_kv_format(language_base_folder: str, model_name: str, is_stemmed: bool 
     model_folder = os.path.join(language_base_folder, model_name)  # noqa: PTH118
     file_path = os.path.join(model_folder, "model.kv")  # noqa: PTH118
     log.debug(f"Looking for [{model_name}] in {file_path}...")  # noqa: G004
-    if is_stemmed:  # noqa: SIM108
-        model = StemmedKeyedVectors.load(file_path)
-    else:
-        model = KeyedVectors.load(file_path)
+    model = StemmedKeyedVectors.load(file_path) if is_stemmed else KeyedVectors.load(file_path)
     log.debug(f"Successfully loaded [{model_name}] from {file_path}")  # noqa: G004
     return model
 
