@@ -1,14 +1,14 @@
-from codenames_solvers.models import DefaultFormatAdapter  # noqa: CPY001, D100
+from codenames_solvers.models import DefaultFormatAdapter
 
 
-def test_adapter_uses_init_cache():  # noqa: ANN201, D103
+def test_adapter_uses_init_cache():  # noqa: ANN201
     board_to_model = {"foo": "bar"}
     adapter = DefaultFormatAdapter(board_to_model=board_to_model)
     assert adapter.to_board_format("bar") == "foo"  # noqa: S101
     assert adapter.to_model_format("foo") == "bar"  # noqa: S101
 
 
-def test_adapter_finds_variation():  # noqa: ANN201, D103
+def test_adapter_finds_variation():  # noqa: ANN201
     model_words = {"black_hole", "bigbang"}
 
     def checker(word: str) -> bool:

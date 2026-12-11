@@ -1,14 +1,13 @@
-from logging.config import dictConfig  # noqa: CPY001, D100
-from typing import Optional
+from logging.config import dictConfig
 
 from the_spymaster_util.logger import get_dict_config
 
 
-def configure_logging(  # noqa: ANN201, D103
-    formatter: Optional[str] = None,  # noqa: UP045
-    level: Optional[str] = None,  # noqa: UP045
+def configure_logging(  # noqa: ANN201
+    formatter: str | None = None,
+    level: str | None = None,
     mute_solvers: bool = False,  # noqa: ARG001, FBT001, FBT002
-    mute_online: bool = True,  # noqa: ARG001, FBT001, FBT002, UP045
+    mute_online: bool = True,  # noqa: ARG001, FBT001, FBT002
 ):
     # handlers = {
     #     "file": {

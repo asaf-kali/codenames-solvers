@@ -1,4 +1,4 @@
-from codenames.generic.board import Board  # noqa: CPY001, D100
+from codenames.generic.board import Board
 from codenames.generic.card import canonical_format
 from codenames.generic.exceptions import CardNotFoundError
 from codenames.generic.move import Clue, Guess
@@ -6,12 +6,12 @@ from codenames.generic.player import Operative, Spymaster
 from codenames.generic.state import OperativeState, SpymasterState
 
 
-class CLISpymaster(Spymaster):  # noqa: D101
+class CLISpymaster(Spymaster):
     @property
-    def is_human(self) -> bool:  # noqa: D102
+    def is_human(self) -> bool:
         return True
 
-    def give_clue(self, game_state: SpymasterState) -> Clue:  # noqa: D102
+    def give_clue(self, game_state: SpymasterState) -> Clue:
         print_board(game_state.board)
         while True:
             try:
@@ -25,12 +25,12 @@ class CLISpymaster(Spymaster):  # noqa: D101
                 pass
 
 
-class CLIOperative(Operative):  # noqa: D101
+class CLIOperative(Operative):
     @property
-    def is_human(self) -> bool:  # noqa: D102
+    def is_human(self) -> bool:
         return True
 
-    def guess(self, game_state: OperativeState) -> Guess:  # noqa: D102
+    def guess(self, game_state: OperativeState) -> Guess:
         print_board(game_state.board)
         index = None
         while index is None:
@@ -47,5 +47,5 @@ class CLIOperative(Operative):  # noqa: D101
         return Guess(card_index=index)
 
 
-def print_board(board: Board):  # noqa: ANN201, D103
+def print_board(board: Board):  # noqa: ANN201
     print("\n", board.printable_string, "\n", sep="")  # noqa: T201

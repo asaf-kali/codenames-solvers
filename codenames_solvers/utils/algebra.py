@@ -1,4 +1,4 @@
-from typing import Sequence, Tuple, Union  # noqa: CPY001, D100, UP035
+from typing import Sequence, Union  # noqa: UP035
 
 import numpy as np
 import pandas as pd
@@ -6,19 +6,19 @@ import pandas as pd
 Array = Union[np.ndarray, Sequence[np.ndarray]]  # noqa: UP007
 
 
-def cosine_similarity_with_vectors(u: np.ndarray, v: Sequence[np.ndarray]) -> np.ndarray:  # type: ignore  # noqa: D103, PGH003
+def cosine_similarity_with_vectors(u: np.ndarray, v: Sequence[np.ndarray]) -> np.ndarray:  # type: ignore  # noqa: PGH003
     u = normalize_vector(u)
     v_list = [normalize_vector(vec) for vec in v]
     return np.array([u.T @ vec for vec in v_list])
 
 
-def cosine_similarity_with_vector(u: np.ndarray, v: np.ndarray) -> float:  # type: ignore  # noqa: D103, PGH003
+def cosine_similarity_with_vector(u: np.ndarray, v: np.ndarray) -> float:  # type: ignore  # noqa: PGH003
     u = normalize_vector(u)
     v = normalize_vector(v)
     return u.T @ v
 
 
-def cosine_similarity(  # noqa: D103
+def cosine_similarity(
     u: np.ndarray,
     v: Array,  # type: ignore  # noqa: PGH003
 ) -> Union[float, np.ndarray]:  # type: ignore  # noqa: PGH003, UP007
@@ -28,11 +28,11 @@ def cosine_similarity(  # noqa: D103
         return cosine_similarity_with_vector(u, v)  # type: ignore  # noqa: PGH003
 
 
-def cosine_distance(u: np.ndarray, v: Array) -> Union[np.ndarray, float]:  # type: ignore  # noqa: D103, E501, PGH003, UP007
+def cosine_distance(u: np.ndarray, v: Array) -> Union[np.ndarray, float]:  # type: ignore  # noqa: PGH003, UP007
     return (1 - cosine_similarity(u, v)) / 2  # type: ignore  # noqa: PGH003
 
 
-def normalize_vector(v):  # noqa: ANN001, ANN201, D103
+def normalize_vector(v):  # noqa: ANN001, ANN201
     r = np.linalg.norm(v)
     if r == 0:
         return v
@@ -40,7 +40,7 @@ def normalize_vector(v):  # noqa: ANN001, ANN201, D103
         return v / r
 
 
-def single_gram_schmidt(v: np.ndarray, u: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:  # type: ignore  # noqa: D103, PGH003, UP006
+def single_gram_schmidt(v: np.ndarray, u: np.ndarray) -> tuple[np.ndarray, np.ndarray]:  # type: ignore  # noqa: PGH003
     v = normalize_vector(v)
     u = normalize_vector(u)
 
@@ -52,7 +52,7 @@ def single_gram_schmidt(v: np.ndarray, u: np.ndarray) -> Tuple[np.ndarray, np.nd
     return v, normed_o
 
 
-def geodesic(v, u):  # noqa: ANN001, ANN201, D103
+def geodesic(v, u):  # noqa: ANN001, ANN201
     r = np.linalg.norm(v)
     v, u = normalize_vector(v), normalize_vector(u)
 
@@ -65,7 +65,7 @@ def geodesic(v, u):  # noqa: ANN001, ANN201, D103
     return f
 
 
-def vec_to_rotation(v, t):  # noqa: ANN001, ANN201, D103
+def vec_to_rotation(v, t):  # noqa: ANN001, ANN201
     v = normalize_vector(v)
     cos_t = np.cos(t)
     sin_t = np.sin(t)

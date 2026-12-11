@@ -1,7 +1,7 @@
-import itertools  # noqa: CPY001, D100
+import itertools
 import logging
 from dataclasses import dataclass
-from typing import Callable, Dict, Iterable, List, Optional, Tuple  # noqa: UP035
+from typing import Callable, Iterable  # noqa: UP035
 
 import editdistance
 import numpy as np
@@ -19,7 +19,7 @@ from codenames_solvers.utils.algebra import cosine_distance
 
 log = logging.getLogger(__name__)
 
-Similarity = Tuple[str, float]  # noqa: UP006
+Similarity = tuple[str, float]
 
 
 # min_frequency:          high = fewer results
@@ -27,7 +27,7 @@ Similarity = Tuple[str, float]  # noqa: UP006
 # min_distance_neutral:      high = fewer results
 # min_distance_opponent:  high = fewer results
 # min_distance_assassin:     high = fewer results
-class ProposalThresholds(BaseModel):  # noqa: D101
+class ProposalThresholds(BaseModel):
     min_frequency: float = 0  # Can't be less common than X.
     max_distance_group: float = 1  # Can't be far from the group more than X.
     min_distance_neutral: float = 0  # Can't be closer to neutral then X.
@@ -35,7 +35,7 @@ class ProposalThresholds(BaseModel):  # noqa: D101
     min_distance_assassin: float = 0  # Can't be closer to assassin then X.
 
     @staticmethod
-    def from_max_distance_group(max_distance_group: float) -> "ProposalThresholds":  # noqa: D102
+    def from_max_distance_group(max_distance_group: float) -> "ProposalThresholds":
         return ProposalThresholds(
             max_distance_group=max_distance_group,
             min_distance_neutral=max_distance_group * 1.04,
@@ -44,17 +44,17 @@ class ProposalThresholds(BaseModel):  # noqa: D101
         )
 
 
-class ThresholdDistances(dict):  # noqa: D101
+class ThresholdDistances(dict):
     @property
-    def min(self) -> float:  # noqa: D102
+    def min(self) -> float:
         return min(self.values())
 
     @property
-    def total(self) -> float:  # noqa: D102
+    def total(self) -> float:
         return sum(self.values())
 
 
-class Proposal(BaseModel):  # noqa: D101
+class Proposal(BaseModel):
     word_group: WordGroup
     clue_word: str
     clue_word_frequency: float
@@ -63,16 +63,16 @@ class Proposal(BaseModel):  # noqa: D101
     distance_opponent: float
     distance_assassin: float
     grade: float = 0
-    board_distances: Dict[str, float] = {}  # noqa: UP006
+    board_distances: dict[str, float] = {}
 
-    def __str__(self) -> str:  # noqa: D105
+    def __str__(self) -> str:
         return f"{self.word_group} = ('{self.clue_word}', {self.grade:.2f})"
 
     @property
-    def card_count(self) -> int:  # noqa: D102
+    def card_count(self) -> int:
         return len(self.word_group)
 
-    def model_dump(self, *args, **kwargs):  # noqa: ANN002, ANN003, ANN201, D102
+    def model_dump(self, *args, **kwargs):  # noqa: ANN002, ANN003, ANN201
         result = super().model_dump(*args, **kwargs)
         _format_dict_floats(result)
         return result
@@ -82,7 +82,7 @@ DEFAULT_THRESHOLDS = ProposalThresholds(min_frequency=0.82, max_distance_group=0
 
 
 @dataclass
-class ProposalColors:  # noqa: D101
+class ProposalColors:
     team: CardColor
     neutral: CardColor
     assassin: CardColor
@@ -90,7 +90,7 @@ class ProposalColors:  # noqa: D101
 
 
 @dataclass
-class NaiveProposalsGenerator:  # noqa: D101
+class NaiveProposalsGenerator:
     model: KeyedVectors
     model_adapter: ModelFormatAdapter
     game_state: SpymasterState
@@ -101,7 +101,7 @@ class NaiveProposalsGenerator:  # noqa: D101
     gradual_distances_filter_active: bool
     similarities_top_n: int
 
-    def __post_init__(self):  # noqa: ANN204, D105
+    def __post_init__(self):  # noqa: ANN204
         unrevealed_cards = self.game_state.board.unrevealed_cards
         words = tuple(self.model_format(card.word) for card in unrevealed_cards)
         colors = tuple(card.color for card in unrevealed_cards)
@@ -115,54 +115,54 @@ class NaiveProposalsGenerator:  # noqa: D101
         )
 
     @property
-    def team_unrevealed_cards(self) -> Cards:  # noqa: D102
+    def team_unrevealed_cards(self) -> Cards:
         return self.game_state.board.unrevealed_cards_for_color(self.proposal_colors.team)
 
     @property
-    def neutral_indices(self) -> np.ndarray:  # noqa: D102
+    def neutral_indices(self) -> np.ndarray:
         return self.board_data.color == self.proposal_colors.neutral  # type: ignore  # noqa: PGH003
 
     @property
-    def opponent_indices(self) -> np.ndarray | None:  # noqa: D102
+    def opponent_indices(self) -> np.ndarray | None:
         if not self.proposal_colors.opponent:
             return None
         return self.board_data.color == self.proposal_colors.opponent  # type: ignore  # noqa: PGH003
 
     @property
-    def assassin_indices(self) -> np.ndarray:  # noqa: D102
+    def assassin_indices(self) -> np.ndarray:
         return self.board_data.color == self.proposal_colors.assassin  # type: ignore  # noqa: PGH003
 
     @property
-    def board_vectors(self) -> pd.Series:  # noqa: D102
+    def board_vectors(self) -> pd.Series:
         return self.board_data["vectors"]
 
-    def word_group_indices(self, word_group: WordGroup) -> np.ndarray:  # noqa: D102
+    def word_group_indices(self, word_group: WordGroup) -> np.ndarray:
         return self.board_data.index.isin(word_group)
 
-    def word_group_vectors(self, word_group: WordGroup) -> pd.Series:  # noqa: D102
+    def word_group_vectors(self, word_group: WordGroup) -> pd.Series:
         return self.get_vectors(self.word_group_indices(word_group))
 
-    def get_vectors(self, index: np.ndarray) -> pd.Series:  # noqa: D102
+    def get_vectors(self, index: np.ndarray) -> pd.Series:
         return self.board_data[index]["vectors"]
 
-    def model_format(self, word: str) -> str:  # noqa: D102
+    def model_format(self, word: str) -> str:
         return self.model_adapter.to_model_format(word)
 
-    def board_format(self, word: str) -> str:  # noqa: D102
+    def board_format(self, word: str) -> str:
         return self.model_adapter.to_board_format(word)
 
-    def get_word_frequency(self, word: str) -> float:  # noqa: D102
+    def get_word_frequency(self, word: str) -> float:
         # TODO: len(self.model.key_to_index) is linear, this should not be linear grading.  # noqa: FIX002, TD002, TD003
         return 1 - self.model.key_to_index[word] / len(self.model.key_to_index)
 
-    def generate_proposals(self, max_group_size: int):  # noqa: ANN201, D102
+    def generate_proposals(self, max_group_size: int):  # noqa: ANN201
         proposals = []
         for group_size in range(max_group_size, 0, -1):
             group_size_proposals = self.create_proposals_for_group_size(group_size=group_size)
             proposals.extend(group_size_proposals)
         return proposals
 
-    def create_proposals_for_group_size(self, group_size: int) -> List[Proposal]:  # noqa: D102, UP006
+    def create_proposals_for_group_size(self, group_size: int) -> list[Proposal]:
         log.debug(f"Creating proposals for group size {wrap(group_size)}...")  # noqa: G004
         proposals = []
         task_manager = AsyncTaskManager()
@@ -173,7 +173,7 @@ class NaiveProposalsGenerator:  # noqa: D101
             proposals.extend(result)
         return proposals
 
-    def create_proposals_for_word_group(self, word_group: WordGroup) -> List[Proposal]:  # noqa: D102, UP006
+    def create_proposals_for_word_group(self, word_group: WordGroup) -> list[Proposal]:
         # log.debug(f"Creating proposals for group: {word_group}.")
         vectors = self.model[word_group]  # type: ignore  # noqa: PGH003
         centroid = np.mean(vectors, axis=0)
@@ -190,12 +190,12 @@ class NaiveProposalsGenerator:  # noqa: D101
             word_group=word_group, group_indices=group_indices, similarities=similarities
         )
 
-    def create_proposals_from_similarities(  # noqa: D102
+    def create_proposals_from_similarities(
         self,
         word_group: WordGroup,
         group_indices: np.ndarray,
-        similarities: List[Similarity],  # noqa: UP006
-    ) -> List[Proposal]:  # noqa: UP006
+        similarities: list[Similarity],
+    ) -> list[Proposal]:
         proposals = []
         for similarity in similarities:
             proposal = self.proposal_from_similarity(
@@ -205,9 +205,9 @@ class NaiveProposalsGenerator:  # noqa: D101
                 proposals.append(proposal)
         return proposals
 
-    def proposal_from_similarity(  # noqa: D102
+    def proposal_from_similarity(
         self, word_group: WordGroup, group_indices: np.ndarray, similarity: Similarity
-    ) -> Optional[Proposal]:  # noqa: UP045
+    ) -> Proposal | None:
         clue, similarity_score = similarity  # pylint: disable=unused-variable  # noqa: RUF059
         # word = format_word(word)
         filter_expressions = self.game_state.illegal_clue_words
@@ -236,14 +236,14 @@ class NaiveProposalsGenerator:  # noqa: D101
         proposal.grade = self.proposal_grade_calculator(proposal)
         return proposal
 
-    def _get_board_distances_dict(self, board_distances: np.ndarray) -> Dict[str, float]:  # noqa: UP006
+    def _get_board_distances_dict(self, board_distances: np.ndarray) -> dict[str, float]:
         """
         Returns a dict of {board_word: distance} sorted by distance.
-        """  # noqa: D200, D401
+        """
         order = np.argsort(board_distances)
         return {self.board_data.index[i]: board_distances[i] for i in order}
 
-    def should_filter_clue(self, clue: str, word_group: WordGroup, filter_expressions: Iterable[str]) -> bool:  # noqa: D102
+    def should_filter_clue(self, clue: str, word_group: WordGroup, filter_expressions: Iterable[str]) -> bool:
         # if "_" in word:
         #     return True
         # if word in BANNED_WORDS:
@@ -261,7 +261,7 @@ class NaiveProposalsGenerator:  # noqa: D101
                 return True
         return False
 
-    def proposal_satisfy_thresholds(self, proposal: Proposal) -> bool:  # noqa: D102
+    def proposal_satisfy_thresholds(self, proposal: Proposal) -> bool:
         if not self.thresholds_filter_active:
             return True
         # distances dict is built in such way that higher values are better.
@@ -282,7 +282,7 @@ class NaiveProposalsGenerator:  # noqa: D101
 def _format_dict_floats(data: dict):  # noqa: ANN202
     """
     Formats all floats in the dict to 3 digits after the decimal point, in-place, recursively.
-    """  # noqa: D200, D401
+    """
     for key, value in data.items():
         if isinstance(value, dict):
             _format_dict_floats(value)
@@ -293,6 +293,6 @@ def _format_dict_floats(data: dict):  # noqa: ANN202
 def _clue_group_is_closest(proposal: Proposal) -> bool:
     """
     Returns true if the proposed word group is closer to the clue than any card on the board.
-    """  # noqa: D200, D401
+    """
     distances = {proposal.distance_neutral, proposal.distance_opponent, proposal.distance_assassin}
     return all(proposal.distance_group < distance for distance in distances)

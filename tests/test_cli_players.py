@@ -1,4 +1,4 @@
-from unittest.mock import patch  # noqa: CPY001, D100
+from unittest.mock import patch
 
 from codenames.classic.board import ClassicBoard
 from codenames.classic.runner import ClassicGamePlayers, ClassicGameRunner
@@ -10,7 +10,7 @@ from codenames_solvers.cli import CLIOperative, CLISpymaster
 
 
 @patch("builtins.input")
-def test_cli_players_game(mock_input, classic_board: ClassicBoard):  # noqa: ANN001, ANN201, D103
+def test_cli_players_game(mock_input, classic_board: ClassicBoard):  # noqa: ANN001, ANN201
     blue_spymaster = CLISpymaster("Leonardo", team=ClassicTeam.BLUE)
     blue_operative = CLIOperative("Bard", team=ClassicTeam.BLUE)
     red_spymaster = CLISpymaster("Adam", team=ClassicTeam.RED)

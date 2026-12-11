@@ -1,4 +1,4 @@
-import pytest  # noqa: CPY001, D100
+import pytest
 from codenames.classic.board import ClassicBoard
 from codenames.duet.board import DuetBoard
 
@@ -106,20 +106,20 @@ BOARD_DATA_DUET_SMALL_DUAL = {
 
 
 @pytest.fixture
-def classic_board() -> ClassicBoard:  # noqa: D103
+def classic_board() -> ClassicBoard:
     return ClassicBoard.model_validate(BOARD_DATA_CLASSIC)
 
 
 @pytest.fixture
-def duet_board() -> DuetBoard:  # noqa: D103
+def duet_board() -> DuetBoard:
     return DuetBoard.model_validate(BOARD_DATA_DUET)
 
 
 @pytest.fixture
-def duet_board_small() -> DuetBoard:  # noqa: D103
+def duet_board_small() -> DuetBoard:
     return DuetBoard.model_validate(BOARD_DATA_DUET_SMALL)
 
 
 @pytest.fixture
-def duet_board_small_dual() -> DuetBoard:  # noqa: D103
+def duet_board_small_dual() -> DuetBoard:
     return DuetBoard.model_validate(BOARD_DATA_DUET_SMALL_DUAL)

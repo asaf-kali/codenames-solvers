@@ -1,10 +1,10 @@
-import numpy as np  # noqa: CPY001, D100
+import numpy as np
 from codenames.old.functions import find_vector  # ty: ignore[import-not-found]
 
 # %%
 
 
-def main():  # noqa: ANN201, D103
+def main():  # noqa: ANN201
     king = find_vector("מלך")
     man = find_vector("גבר")
     woman = find_vector("אישה")

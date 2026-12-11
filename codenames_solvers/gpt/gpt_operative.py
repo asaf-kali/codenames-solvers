@@ -1,6 +1,5 @@
-import json  # noqa: CPY001, D100
+import json
 import logging
-from typing import Optional
 
 from codenames.classic.player import ClassicOperative
 from codenames.classic.state import ClassicOperativeState
@@ -19,8 +18,8 @@ from codenames_solvers.gpt.gpt_player import (
 log = logging.getLogger(__name__)
 
 
-class GPTOperative(GPTPlayer, ClassicOperative):  # noqa: D101
-    def guess(self, game_state: ClassicOperativeState) -> Guess:  # noqa: D102
+class GPTOperative(GPTPlayer, ClassicOperative):
+    def guess(self, game_state: ClassicOperativeState) -> Guess:
         # legal_guesses = self.build_legal_guesses(board=game_state.board)
         # illegal_guesses = self.build_illegal_guesses(board=game_state.board)
         board_repr = self.build_board_repr(board=game_state.board)
@@ -58,11 +57,11 @@ class GPTOperative(GPTPlayer, ClassicOperative):  # noqa: D101
             return Guess(card_index=PASS_GUESS)
 
     @classmethod
-    def build_clue_repr(cls, clue: GivenClue) -> str:  # noqa: D102
+    def build_clue_repr(cls, clue: GivenClue) -> str:
         return f"Clue word: '{clue.formatted_word}', {clue.card_amount} cards."
 
     @classmethod
-    def build_options(cls, state: OperativeState) -> str:  # noqa: D102
+    def build_options(cls, state: OperativeState) -> str:
         legal_guesses = [card.formatted_word for card in state.board.cards if not card.revealed]
         illegal_guesses = [card.formatted_word for card in state.board.cards if card.revealed] + [
             clue.word for clue in state.given_clues
@@ -89,7 +88,7 @@ class GPTOperative(GPTPlayer, ClassicOperative):  # noqa: D101
     #     return f"Illegal guesses - DO NOT provide any guess word from the following list: {joined}."
 
     @classmethod
-    def build_you_already_guesses(cls, state: OperativeState) -> Optional[str]:  # noqa: D102, UP045
+    def build_you_already_guesses(cls, state: OperativeState) -> str | None:
         current_turn_guesses = [guess for guess in state.given_guesses if guess.for_clue == state.current_clue]
         if not current_turn_guesses:
             return None
@@ -98,12 +97,12 @@ class GPTOperative(GPTPlayer, ClassicOperative):  # noqa: D101
         return f"You already guessed: {joined}, DO NOT repeat any of these guesses!"
 
     @classmethod
-    def build_board_repr(cls, board: Board) -> str:  # noqa: D102
+    def build_board_repr(cls, board: Board) -> str:
         words = [_card_repr(card) for card in board.cards]
         joined = ", ".join(words)
         return f"Board cards: {joined}."
 
-    def parse_guess(self, completion_result: dict, game_state: OperativeState) -> Guess:  # noqa: D102
+    def parse_guess(self, completion_result: dict, game_state: OperativeState) -> Guess:
         data = extract_data_from_response(completion_result=completion_result)
         extra = data.get("extra")
         word = _parse_guess_word(raw=data["word"])

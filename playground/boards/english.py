@@ -1,4 +1,4 @@
-from codenames.boards.english import ENGLISH_WORDS  # noqa: CPY001, D100  # ty: ignore[import-not-found]
+from codenames.boards.english import ENGLISH_WORDS  # ty: ignore[import-not-found]
 from codenames.game.board import Board  # ty: ignore[import-not-found]
 
 ENGLISH_BOARDS = [Board.from_vocabulary(language="english", vocabulary=ENGLISH_WORDS, seed=i) for i in range(10)]

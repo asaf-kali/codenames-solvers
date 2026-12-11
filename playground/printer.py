@@ -1,5 +1,4 @@
-import logging  # noqa: CPY001, D100
-from typing import Optional
+import logging
 
 from codenames.generic.move import ClueMove, GuessMove, Move, PassMove  # ty: ignore[missing-module-member]
 from codenames.generic.player import Player, PlayerRole
@@ -9,7 +8,7 @@ from codenames.generic.state import GameState  # ty: ignore[missing-module-membe
 log = logging.getLogger(__name__)
 
 
-def print_results(game_runner: Optional[GameRunner]):  # noqa: ANN201, D103, UP045
+def print_results(game_runner: GameRunner | None):  # noqa: ANN201
     if game_runner is None or game_runner.state is None:
         return
     state = game_runner.state

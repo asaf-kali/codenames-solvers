@@ -1,10 +1,10 @@
-# type: ignore  # noqa: CPY001, D100, PGH003
+# type: ignore  # noqa: PGH003
 import itertools
 import logging
 import os
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Dict, Iterable, List, Optional, Tuple  # noqa: UP035
+from typing import Iterable  # noqa: UP035
 
 import community
 import matplotlib.pyplot as plt
@@ -31,10 +31,10 @@ plt.style.use("fivethirtyeight")
 
 
 @dataclass
-class ForceNode:  # noqa: D101
+class ForceNode:
     force_origin: np.array
     force_sign: True
-    force_size: Optional[float] = None  # noqa: UP045
+    force_size: float | None = None
 
 
 log = logging.getLogger(__name__)
@@ -51,7 +51,7 @@ NEUTRAL_FORCE_FACTOR = 1.2
 EPSILON = 0.001
 
 BANNED_WORDS = {"slackerjack"}
-Similarity = Tuple[str, float]  # noqa: UP006
+Similarity = tuple[str, float]
 
 
 # Test
@@ -65,7 +65,7 @@ def _invert_dict(original: dict) -> dict:
     return inverted
 
 
-def should_filter_word(word: str, filter_expressions: Iterable[str]) -> bool:  # noqa: D103
+def should_filter_word(word: str, filter_expressions: Iterable[str]) -> bool:
     if "_" in word:
         return True
     if word in BANNED_WORDS:
@@ -76,7 +76,7 @@ def should_filter_word(word: str, filter_expressions: Iterable[str]) -> bool:  #
     return False
 
 
-def step_away(starting_point: np.array, step_away_from: np.array, arc_radians: float) -> np.array:  # noqa: D103
+def step_away(starting_point: np.array, step_away_from: np.array, arc_radians: float) -> np.array:
     cos_phase = (starting_point.T @ step_away_from) / (np.linalg.norm(step_away_from) * np.linalg.norm(starting_point))
 
     original_phase = np.arccos(np.clip(cos_phase, -1.0, 1.0))
@@ -90,11 +90,11 @@ def step_away(starting_point: np.array, step_away_from: np.array, arc_radians: f
     return rotated_original_size  # noqa: RET504
 
 
-def step_towards(starting_point: np.array, step_away_from: np.array, arc_radians: float) -> np.array:  # noqa: D103
+def step_towards(starting_point: np.array, step_away_from: np.array, arc_radians: float) -> np.array:
     return step_away(starting_point, step_away_from, -arc_radians)
 
 
-def sum_forces(starting_point: np.array, nodes) -> np.array:  # : List[ForceNode,...]  # noqa: ANN001, D103
+def sum_forces(starting_point: np.array, nodes) -> np.array:  # : List[ForceNode,...]  # noqa: ANN001
     total_force = np.zeros(nodes[0].force_origin.shape)
     for node in nodes:
         rotated = step_away(starting_point, node.force_origin, node.force_size * EPSILON)
@@ -104,10 +104,10 @@ def sum_forces(starting_point: np.array, nodes) -> np.array:  # : List[ForceNode
     return total_force
 
 
-def step_from_forces(  # noqa: D103
+def step_from_forces(
     starting_point: np.array,
     nodes,  # noqa: ANN001
-    arc_radians: float,  # noqa: ANN001
+    arc_radians: float,
 ) -> np.array:  #: List[Tuple[np.array, float], ...]
     net_force = sum_forces(starting_point, nodes)
     force_size = np.linalg.norm(net_force)
@@ -116,7 +116,7 @@ def step_from_forces(  # noqa: D103
     return rotated  # noqa: RET504
 
 
-def friendly_force(d):  # noqa: ANN001, ANN201, D103
+def friendly_force(d):  # noqa: ANN001, ANN201
     if d > FRIENDLY_FORCE_CUTOFF:
         return 0
     else:  # noqa: RET505
@@ -126,7 +126,7 @@ def friendly_force(d):  # noqa: ANN001, ANN201, D103
         )  # FRIENDLY_FORCE_FACTOR * d / FRIENDLY_FORCE_CUTOFF
 
 
-def repelling_force(d, cutoff_distance, factor):  # noqa: ANN001, ANN201, D103
+def repelling_force(d, cutoff_distance, factor):  # noqa: ANN001, ANN201
     if d > OPPONENT_FORCE_CUTOFF:
         return 0
     else:  # noqa: RET505
@@ -134,15 +134,15 @@ def repelling_force(d, cutoff_distance, factor):  # noqa: ANN001, ANN201, D103
         return a / (d + a / factor)
 
 
-def opponent_force(d: float):  # noqa: ANN201, D103
+def opponent_force(d: float):  # noqa: ANN201
     return repelling_force(d, OPPONENT_FORCE_CUTOFF, OPPONENT_FORCE_FACTOR)
 
 
-def neutral_force(d):  # noqa: ANN001, ANN201, D103
+def neutral_force(d):  # noqa: ANN001, ANN201
     return repelling_force(d, OPPONENT_FORCE_CUTOFF, NEUTRAL_FORCE_FACTOR)
 
 
-def black_force(d):  # noqa: ANN001, ANN201, D103
+def black_force(d):  # noqa: ANN001, ANN201
     return repelling_force(d, OPPONENT_FORCE_CUTOFF, ASSASSIN_FORCE_FACTOR)
 
 
@@ -151,52 +151,52 @@ def _format_word(word: str) -> str:
 
 
 @dataclass
-class Cluster:  # noqa: D101
+class Cluster:
     id: int
     df: pd.DataFrame
-    centroid: Optional[np.array] = None  # noqa: UP045
+    centroid: np.ndarray | None = None
     grade: float = 0
 
     @property
-    def words(self) -> WordGroup:  # noqa: D102
+    def words(self) -> WordGroup:
         return tuple(self.df.index)
 
     @property
-    def default_centroid(self) -> np.array:  # noqa: D102
+    def default_centroid(self) -> np.array:
         mean = np.mean(self.df["vector_normed"])
         normalized_mean = mean / np.linalg.norm(mean)
         return normalized_mean  # noqa: RET504
 
-    def update_distances(self):  # noqa: ANN201, D102
+    def update_distances(self):  # noqa: ANN201
         self.df["centroid_distance"] = self.df["vector"].apply(lambda v: cosine_distance(v, self.centroid))
 
-    def sort_by_distances(self):  # noqa: ANN201, D102
+    def sort_by_distances(self):  # noqa: ANN201
         self.df.sort_values("centroid_distance", inplace=True)  # noqa: PD002
 
-    def reset(self):  # noqa: ANN201, D102
+    def reset(self):  # noqa: ANN201
         self.centroid = self.default_centroid
         self.update_distances()
         self.sort_by_distances()
 
-    def __gt__(self, cluster_2):  # noqa: ANN001, ANN204, D105
+    def __gt__(self, cluster_2):  # noqa: ANN001, ANN204
         return self.grade > cluster_2.grade
 
-    def __lt__(self, cluster_2):  # noqa: ANN001, ANN204, D105
+    def __lt__(self, cluster_2):  # noqa: ANN001, ANN204
         return self.grade < cluster_2.grade
 
 
-class SNASpymaster(Spymaster):  # noqa: D101
-    def __init__(self, name: str, debug_mode=False, physics_optimization=True):  # noqa: ANN001, ANN204, D107, FBT002
+class SNASpymaster(Spymaster):
+    def __init__(self, name: str, debug_mode=False, physics_optimization=True):  # noqa: ANN001, ANN204, FBT002
         super().__init__(name=name)
-        self.model: Optional[KeyedVectors] = None  # noqa: UP045
-        self.language_length: Optional[int] = None  # noqa: UP045
-        self.board_data: Optional[pd.DataFrame] = None  # noqa: UP045
-        self.graded_proposals: List[Cluster] = []  # noqa: UP006
+        self.model: KeyedVectors | None = None
+        self.language_length: int | None = None
+        self.board_data: pd.DataFrame | None = None
+        self.graded_proposals: list[Cluster] = []
         self.debug_mode = debug_mode
         self.physics_optimization = physics_optimization
-        self.game_state: Optional[SpymasterState] = None  # noqa: UP045
+        self.game_state: SpymasterState | None = None
 
-    def on_game_start(self, board: Board):  # noqa: ANN201, D102
+    def on_game_start(self, board: Board):  # noqa: ANN201
         self.model = load_language(language=board.language)  # type: ignore  # noqa: PGH003
         self.language_length = len(self.model.index_to_key)
         all_words = [_format_word(word) for word in board.all_words]
@@ -216,45 +216,45 @@ class SNASpymaster(Spymaster):  # noqa: D101
         )
 
     @property
-    def unrevealed_cards(self) -> pd.DataFrame:  # noqa: D102
+    def unrevealed_cards(self) -> pd.DataFrame:
         return self.board_data[self.board_data["is_revealed"] == False]  # noqa: E712
 
     @property
-    def own_unrevealed_cards(self) -> pd.DataFrame:  # noqa: D102
+    def own_unrevealed_cards(self) -> pd.DataFrame:
         own_unrevealed_idx = (self.board_data.is_revealed == False) & (  # noqa: E712
             self.board_data.color == self.team.as_card_color
         )
         return self.board_data[own_unrevealed_idx]
 
     @property
-    def opponent_cards(self) -> pd.DataFrame:  # noqa: D102
+    def opponent_cards(self) -> pd.DataFrame:
         return self.board_data[self.board_data["color"] == self.team.opponent.as_card_color]
 
     @property
-    def neutral_cards(self) -> pd.DataFrame:  # noqa: D102
+    def neutral_cards(self) -> pd.DataFrame:
         return self.board_data[self.board_data["color"] == ClassicColor.NEUTRAL]
 
     @property
-    def own_cards(self) -> pd.DataFrame:  # noqa: D102
+    def own_cards(self) -> pd.DataFrame:
         return self.board_data[self.board_data["color"] == self.team]
 
     @property
-    def black_card(self) -> pd.DataFrame:  # noqa: D102
+    def black_card(self) -> pd.DataFrame:
         return self.board_data[self.board_data["color"] == ClassicColor.ASSASSIN]
 
     @property
-    def bad_cards(self) -> pd.DataFrame:  # noqa: D102
+    def bad_cards(self) -> pd.DataFrame:
         return self.board_data[
             self.board_data["color"].isin(
                 [ClassicColor.NEUTRAL, ClassicColor.ASSASSIN, self.team.opponent.as_card_color]
             )
         ]
 
-    def update_reveals(self, game_state):  # noqa: ANN001, ANN201, D102
+    def update_reveals(self, game_state):  # noqa: ANN001, ANN201
         mapper = {card.word: card.revealed for card in game_state.board}
         self.board_data["is_revealed"] = self.board_data.index.map(mapper)
 
-    def give_clue(self, game_state: SpymasterState) -> Clue:  # noqa: D102
+    def give_clue(self, game_state: SpymasterState) -> Clue:
         self.game_state = game_state
         self.update_reveals(game_state)
         graded_proposals = self.generate_graded_proposals()
@@ -271,7 +271,7 @@ class SNASpymaster(Spymaster):  # noqa: D101
         clue = Clue(word=best_proposal.clue_word, card_amount=best_proposal.card_count)
         return clue  # noqa: RET504
 
-    def generate_graded_proposals(self, resolution_parameter=1):  # noqa: ANN001, ANN201, D102
+    def generate_graded_proposals(self, resolution_parameter=1):  # noqa: ANN001, ANN201
         self.divide_to_clusters(df=self.own_unrevealed_cards, resolution_parameter=resolution_parameter)
         graded_proposals = []
         unique_clusters_ids = pd.unique(self.own_unrevealed_cards.cluster)
@@ -289,20 +289,20 @@ class SNASpymaster(Spymaster):  # noqa: D101
         graded_proposals.sort(key=lambda c: -c.grade)
         return graded_proposals
 
-    def proposal_from_cluster(self, cluster: Cluster):  # noqa: ANN201, D102
+    def proposal_from_cluster(self, cluster: Cluster):  # noqa: ANN201
         self.optimize_cluster(cluster)
-        similarities: List[Similarity] = self.model.most_similar(cluster.centroid, topn=100)  # noqa: UP006
+        similarities: list[Similarity] = self.model.most_similar(cluster.centroid, topn=100)
         best_proposal = self.pick_best_similarity(
             similarities=similarities,
             words_to_filter_out=self.game_state.illegal_words,
         )
         return best_proposal  # noqa: RET504
 
-    def pick_best_similarity(  # noqa: D102
+    def pick_best_similarity(
         self,
-        similarities: List[Similarity],  # noqa: UP006
-        words_to_filter_out: Iterable[str],  # noqa: UP006
-    ) -> Optional[Proposal]:  # noqa: UP045
+        similarities: list[Similarity],
+        words_to_filter_out: Iterable[str],
+    ) -> Proposal | None:
         words_to_filter_out = {word.lower() for word in words_to_filter_out}
         filtered_proposals = []
         for similarity in similarities:
@@ -318,7 +318,7 @@ class SNASpymaster(Spymaster):  # noqa: D101
         best_proposal = min(filtered_proposals, key=lambda p: -p.grade)
         return best_proposal  # noqa: RET504
 
-    def proposal_from_word_vector(self, word: str, vector: np.ndarray) -> Proposal:  # noqa: D102
+    def proposal_from_word_vector(self, word: str, vector: np.ndarray) -> Proposal:
         self.update_distances(vector)
         temp_df = self.unrevealed_cards.sort_values("distance_to_centroid")
         centroid_to_black = np.min(  # This min is required for the float type
@@ -368,7 +368,7 @@ class SNASpymaster(Spymaster):  # noqa: D101
 
         return proposal
 
-    def force_from_color(self, centroid: np.ndarray, card_row: Series):  # noqa: ANN201, D102
+    def force_from_color(self, centroid: np.ndarray, card_row: Series):  # noqa: ANN201
         vector, card_color = card_row["vector"], card_row["color"]
         d = cosine_distance(centroid, vector)
         if card_color == self.team.opponent.as_card_color:
@@ -382,7 +382,7 @@ class SNASpymaster(Spymaster):  # noqa: D101
         else:
             raise ValueError(f"color{card_row['color']} is not a valid color")  # noqa: EM102, TRY003
 
-    def board_df2nodes(self, centroid: np.array):  # -> List[Tuple[np.array, float], ...]:  # noqa: ANN201, D102
+    def board_df2nodes(self, centroid: np.array):  # -> List[Tuple[np.array, float], ...]:  # noqa: ANN201
         relevant_df = self.board_data[self.board_data["is_revealed"] == False]  # noqa: E712
         relevant_df["force"] = relevant_df.apply(lambda row: self.force_from_color(centroid, row), axis=1)
         relevant_df = relevant_df[["vector", "force"]]
@@ -392,7 +392,7 @@ class SNASpymaster(Spymaster):  # noqa: D101
         ]
         return nodes_list  # noqa: RET504
 
-    def optimization_break_condition(self, cluster: Cluster) -> bool:  # noqa: D102
+    def optimization_break_condition(self, cluster: Cluster) -> bool:
         self.update_distances(cluster.centroid)
         distances2opponent = self.extract_centroid_distances(self.team.opponent.as_card_color)
         distances2own = self.extract_centroid_distances(self.team.as_card_color)
@@ -409,7 +409,7 @@ class SNASpymaster(Spymaster):  # noqa: D101
             return True
         return False
 
-    def optimize_cluster(self, cluster: Cluster) -> Cluster:  # noqa: D102
+    def optimize_cluster(self, cluster: Cluster) -> Cluster:
         cluster.reset()
         if self.debug_mode is True:
             self.draw_operative_view(cluster)
@@ -426,7 +426,7 @@ class SNASpymaster(Spymaster):  # noqa: D101
                 self.draw_operative_view(cluster)
         return cluster
 
-    def extract_centroid_distances(self, color: ClassicColor):  # noqa: ANN201, D102
+    def extract_centroid_distances(self, color: ClassicColor):  # noqa: ANN201
         relevant_df = self.board_data[self.board_data["is_revealed"] == False]  # noqa: E712
         if color == ClassicColor.NEUTRAL:
             color_rows = relevant_df.color == ClassicColor.NEUTRAL
@@ -444,13 +444,13 @@ class SNASpymaster(Spymaster):  # noqa: D101
             raise ValueError(f"No such color as {color}")  # noqa: EM102, TRY003
         return relevant_df.loc[color_rows, "distance_to_centroid"]
 
-    def update_distances(self, centroid):  # noqa: ANN001, ANN201, D102
+    def update_distances(self, centroid):  # noqa: ANN001, ANN201
         self.board_data["distance_to_centroid"] = self.board_data["vector"].apply(
             lambda v: cosine_distance(v, centroid)
         )
 
     @staticmethod
-    def clean_cluster(cluster: Cluster):  # noqa: ANN205, D102
+    def clean_cluster(cluster: Cluster):  # noqa: ANN205
         cluster.update_distances()
         centroid_distances = cluster.df["centroid_distance"]
         max_distance = max(centroid_distances)
@@ -458,7 +458,7 @@ class SNASpymaster(Spymaster):  # noqa: D101
         cluster.df = cluster.df[central_words]
         cluster.centroid = cluster.default_centroid
 
-    def draw_centroid_distances(self, ax, cluster: Cluster, centroid=None, title=None):  # noqa: ANN001, ANN201, D102
+    def draw_centroid_distances(self, ax, cluster: Cluster, centroid=None, title=None):  # noqa: ANN001, ANN201
         if centroid is None:
             self.update_distances(cluster.centroid)
         else:
@@ -487,7 +487,7 @@ class SNASpymaster(Spymaster):  # noqa: D101
             plt.savefig(f"{export_file}.png")
         plt.show()
 
-    def draw_operative_view(self, cluster: Cluster, word=None, vector=None):  # noqa: ANN001, ANN201, D102
+    def draw_operative_view(self, cluster: Cluster, word=None, vector=None):  # noqa: ANN001, ANN201
         if word is None:
             fig, ax = plt.subplots(1, 1, figsize=(15, 8))
             self.draw_centroid_distances(ax, cluster, title="Cluster centroid")
@@ -496,7 +496,7 @@ class SNASpymaster(Spymaster):  # noqa: D101
             self.draw_centroid_distances(ax, cluster, centroid=vector, title=f"clue word: {word}")
             # self.draw_centroid_distances(ax[1], cluster, title="Cluster centroid")
 
-    def divide_to_clusters(self, df: pd.DataFrame, resolution_parameter=1):  # noqa: ANN001, ANN201, D102
+    def divide_to_clusters(self, df: pd.DataFrame, resolution_parameter=1):  # noqa: ANN001, ANN201
         vis_graph = nx.Graph()
         words = df.index.to_list()
         vis_graph.add_nodes_from(words)
@@ -509,5 +509,5 @@ class SNASpymaster(Spymaster):  # noqa: D101
             louvain_weight = distance ** (2 * resolution_parameter)
             louvain.add_edge(v, u, weight=louvain_weight)
 
-        word_to_group: Dict[str, int] = community.best_partition(louvain)  # noqa: UP006
+        word_to_group: dict[str, int] = community.best_partition(louvain)
         self.board_data.cluster = self.board_data.index.map(word_to_group)

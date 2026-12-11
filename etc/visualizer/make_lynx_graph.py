@@ -1,5 +1,4 @@
-# %% Taken from sna_spymaster  # noqa: CPY001, D100, INP001
-from typing import Dict  # noqa: UP035
+# %% Taken from sna_spymaster  # noqa: INP001
 
 import community
 import networkx as nx
@@ -51,7 +50,7 @@ for i in range(board_size):
             vis_graph.add_edge(v, u, weight=distance)
         louvain_weight = distance**10
         louvain.add_edge(v, u, weight=louvain_weight)
-#  # noqa: PLR2044
-word_to_group: Dict[str, int] = community.best_partition(louvain)  # noqa: UP006
+
+word_to_group: dict[str, int] = community.best_partition(louvain)
 nx.set_node_attributes(vis_graph, word_to_group, "group")
 render(vis_graph)

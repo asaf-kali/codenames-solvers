@@ -1,6 +1,5 @@
-import logging  # noqa: CPY001, D100
+import logging
 import os
-from typing import List  # noqa: UP035
 
 import numpy as np
 from gensim.models import KeyedVectors
@@ -10,7 +9,7 @@ log = logging.getLogger(__name__)
 VECTOR_LENGTH = 100
 
 
-def load_npy_model(language_base_folder: str, model_name: str, vector_length: int = VECTOR_LENGTH) -> KeyedVectors:  # noqa: D103
+def load_npy_model(language_base_folder: str, model_name: str, vector_length: int = VECTOR_LENGTH) -> KeyedVectors:
     # Where data structure is a `words.txt` and `vectors.npy`.
     log.debug(f"Loading npy model: {model_name}...")  # noqa: G004
     model = KeyedVectors(vector_size=vector_length)
@@ -27,7 +26,7 @@ def load_npy_model(language_base_folder: str, model_name: str, vector_length: in
     return model
 
 
-def _load_words(language_base_folder: str, model_name: str) -> List[str]:  # noqa: UP006
+def _load_words(language_base_folder: str, model_name: str) -> list[str]:
     words_file_name = os.path.join(language_base_folder, model_name, "words.txt")  # noqa: PTH118
     with open(words_file_name, encoding="utf-8") as words_file:  # noqa: PTH123
         words = [word.replace("\n", "") for word in words_file.readlines()]  # noqa: FURB129

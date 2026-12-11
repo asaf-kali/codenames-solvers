@@ -1,7 +1,6 @@
-import logging  # noqa: CPY001, D100
+import logging
 import os
 from threading import Thread
-from typing import Optional
 
 from gensim.models import KeyedVectors
 
@@ -17,24 +16,24 @@ DEFAULT_MODEL_NAME = "wiki-50"
 model_cache = ModelCache()
 
 
-def set_language_data_folder(language_data_folder: str):  # noqa: ANN201, D103
+def set_language_data_folder(language_data_folder: str):  # noqa: ANN201
     model_cache.language_data_folder = language_data_folder
 
 
-def is_loaded(model_identifier: ModelIdentifier) -> bool:  # noqa: D103
+def is_loaded(model_identifier: ModelIdentifier) -> bool:
     return model_cache.is_loaded(model_identifier)
 
 
-def load_model(model_identifier: ModelIdentifier) -> KeyedVectors:  # noqa: D103
+def load_model(model_identifier: ModelIdentifier) -> KeyedVectors:
     return model_cache.load_model(model_identifier)
 
 
-def load_model_async(model_identifier: ModelIdentifier):  # noqa: ANN201, D103
+def load_model_async(model_identifier: ModelIdentifier):  # noqa: ANN201
     thread = Thread(target=load_model, args=(model_identifier,))
     thread.start()
 
 
-def load_language(language: str, model_name: Optional[str] = None, is_stemmed: Optional[bool] = None) -> KeyedVectors:  # noqa: D103, FBT001, UP045
+def load_language(language: str, model_name: str | None = None, is_stemmed: bool | None = None) -> KeyedVectors:  # noqa: FBT001
     if model_name is None:
         model_name = os.environ.get(key=MODEL_NAME_ENV_KEY, default=DEFAULT_MODEL_NAME)  # type: ignore  # noqa: PGH003
     if is_stemmed is None:
@@ -43,7 +42,7 @@ def load_language(language: str, model_name: Optional[str] = None, is_stemmed: O
     return load_model(model_identifier)
 
 
-def load_language_async(language: str, model_name: Optional[str] = None, is_stemmed: Optional[bool] = None):  # noqa: ANN201, D103, FBT001, UP045
+def load_language_async(language: str, model_name: str | None = None, is_stemmed: bool | None = None):  # noqa: ANN201, FBT001
     thread = Thread(target=load_language, args=(language, model_name, is_stemmed), daemon=True)
     thread.start()
 

@@ -1,4 +1,4 @@
-# %% Imports:  # noqa: CPY001, D100, INP001
+# %% Imports:  # noqa: INP001
 import re
 from itertools import compress
 
@@ -15,7 +15,7 @@ print("loaded original model")  # noqa: T201
 # %% function to filter out trash words:
 
 
-def words_filter(x: str):  # noqa: ANN201, D103
+def words_filter(x: str):  # noqa: ANN201
     patterns = r"^[a-zA-Z\.]+$"
     only_dots_pattern = r"^\.*$"
     if re.match(patterns, x) is None or re.match(only_dots_pattern, x) is not None:  # noqa: SIM103

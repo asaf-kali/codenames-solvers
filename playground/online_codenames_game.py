@@ -1,4 +1,4 @@
-import logging  # noqa: CPY001, D100
+import logging
 import os
 
 from codenames.classic.team import ClassicTeam
@@ -36,7 +36,7 @@ namecoding_language = CodenamesGameLanguage.HEBREW if model_id.language == "hebr
 adapter = HEBREW_SUFFIX_ADAPTER if model_id.language == "hebrew" and model_id.is_stemmed else DEFAULT_MODEL_ADAPTER
 
 
-def run_online():  # noqa: ANN201, D103
+def run_online():  # noqa: ANN201
     log.info("Running online game...")
     online_manager = runner = None
     try:
@@ -69,7 +69,7 @@ def run_online():  # noqa: ANN201, D103
         runner = online_manager.auto_start()
     except QuitGame:
         log.info("Game quit")
-    except:  # noqa: E722, PGH004
+    except:  # noqa: E722
         log.exception("Error occurred")
     finally:
         print_results(runner)

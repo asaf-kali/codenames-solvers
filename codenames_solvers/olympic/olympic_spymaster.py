@@ -1,5 +1,5 @@
-import logging  # noqa: CPY001, D100
-from typing import Iterable, List, Optional, Tuple  # noqa: UP035
+import logging
+from typing import Iterable  # noqa: UP035
 from uuid import uuid4
 
 import editdistance
@@ -28,27 +28,27 @@ log = logging.getLogger(__name__)
 Mask: TypeAlias = np.ndarray  # noqa: UP040
 
 
-class NoProposalsFound(Exception):  # noqa: D101, N818
+class NoProposalsFound(Exception):  # noqa: N818
     pass
 
 
-def unrevealed_cards_mask(board: Board) -> Mask:  # noqa: D103
+def unrevealed_cards_mask(board: Board) -> Mask:
     return np.array([not card.revealed for card in board])
 
 
-def card_color_mask(board: Board, card_color: CardColor) -> Mask:  # noqa: D103
+def card_color_mask(board: Board, card_color: CardColor) -> Mask:
     idxs = [i for i, card in enumerate(board) if card.color == card_color]
     mask = np.zeros(board.size, dtype=bool)
     mask[idxs] = True
     return mask
 
 
-class OlympicProposal:  # noqa: D101
-    def __init__(  # noqa: ANN204, D107, PLR0913, PLR0917
+class OlympicProposal:
+    def __init__(  # noqa: ANN204, PLR0913, PLR0917
         self,
         clue_word: str,
         best_nth_words: WordGroup,
-        best_nth_similarities: Tuple[float, ...],  # noqa: UP006
+        best_nth_similarities: tuple[float, ...],
         worst: str,
         worst_similarity: float,
         olympic_ratio: float,
@@ -63,26 +63,26 @@ class OlympicProposal:  # noqa: D101
         self.extra = kwargs
         self.grade = self.calculate_grade()
 
-    def __str__(self) -> str:  # noqa: D105
+    def __str__(self) -> str:
         return f"clue={self.clue_word} for={self.best_nth_words} n={self.group_size} grade={self.grade:.2f}"
 
-    def calculate_grade(self) -> float:  # noqa: D102
+    def calculate_grade(self) -> float:
         optimal_size = 2.6
         size_distance = optimal_size - abs(optimal_size - self.group_size)
         grade = 1.1 * size_distance + 1.0 * self.olympic_ratio
         return grade  # noqa: RET504
 
     @property
-    def group_size(self) -> int:  # noqa: D102
+    def group_size(self) -> int:
         return len(self.best_nth_words)
 
     @property
-    def detailed_string(self) -> str:  # noqa: D102
+    def detailed_string(self) -> str:
         return str(self.__dict__)
 
 
-class ComplexProposalsGenerator:  # noqa: D101
-    def __init__(  # noqa: ANN204, D107, PLR0913, PLR0917
+class ComplexProposalsGenerator:
+    def __init__(  # noqa: ANN204, PLR0913, PLR0917
         self,
         model: KeyedVectors,
         model_adapter: ModelFormatAdapter,
@@ -92,8 +92,8 @@ class ComplexProposalsGenerator:  # noqa: D101
         current_heuristic: HeuristicsTensor,
         alpha: float,
         delta: float,
-        vocabulary: List[str],  # noqa: UP006
-        similarities: Optional[SimilaritiesMatrix] = None,  # noqa: UP045
+        vocabulary: list[str],
+        similarities: SimilaritiesMatrix | None = None,
         ratio_epsilon: float = 0.3,
     ):
         self.model = model
@@ -108,25 +108,25 @@ class ComplexProposalsGenerator:  # noqa: D101
         self.base_vocabulary = vocabulary
         self.ratio_epsilon = ratio_epsilon
 
-    def model_format(self, word: str) -> str:  # noqa: D102
+    def model_format(self, word: str) -> str:
         return self.model_adapter.to_model_format(word)
 
-    def board_format(self, word: str) -> str:  # noqa: D102
+    def board_format(self, word: str) -> str:
         return self.model_adapter.to_board_format(word)
 
-    def get_updated_vocabulary(self) -> List[str]:  # noqa: D102, UP006
+    def get_updated_vocabulary(self) -> list[str]:
         filter_expressions = [self.model_format(word) for word in self.game_state.given_clue_words]
         return [word for word in self.base_vocabulary if word not in filter_expressions]
 
     @property
-    def board_words(self) -> List[str]:  # noqa: D102, UP006
+    def board_words(self) -> list[str]:
         return [card.word for card in self.game_state.board]
 
     @property
-    def board_words_model_format(self) -> List[str]:  # noqa: D102, UP006
+    def board_words_model_format(self) -> list[str]:
         return [self.model_format(word) for word in self.board_words]
 
-    def generate_proposals(self) -> List[OlympicProposal]:  # noqa: D102, UP006
+    def generate_proposals(self) -> list[OlympicProposal]:
         vocabulary = self.get_updated_vocabulary()
         heuristics_calculator = HeuristicsCalculator(
             model=self.model,
@@ -184,19 +184,19 @@ class ComplexProposalsGenerator:  # noqa: D101
         return proposals
 
 
-class VocabularyBuilder:  # noqa: D101
-    def __init__(self, model: KeyedVectors, most_common_ratio: float, filter_expressions: Iterable[str]):  # noqa: ANN204, D107
+class VocabularyBuilder:
+    def __init__(self, model: KeyedVectors, most_common_ratio: float, filter_expressions: Iterable[str]):  # noqa: ANN204
         self.model = model
         self.most_common_ratio = most_common_ratio
         self.filter_expressions = filter_expressions
 
-    def build_vocabulary(self) -> List[str]:  # noqa: D102, UP006
+    def build_vocabulary(self) -> list[str]:
         amount_of_words = int(len(self.model.index_to_key) * self.most_common_ratio)
         vocabulary = self.model.index_to_key[:amount_of_words]
         filtered_vocabulary = [word for word in vocabulary if not self.should_filter_clue(word)]  # ty: ignore[invalid-argument-type]
         return filtered_vocabulary  # noqa: RET504  # ty: ignore[invalid-explicit-return]
 
-    def should_filter_clue(self, clue: str) -> bool:  # noqa: D102
+    def should_filter_clue(self, clue: str) -> bool:
         # l1 = len(given_clue)
         for expression in self.filter_expressions:
             # removals = get_removals_count(given_clue, expression)
@@ -212,12 +212,12 @@ class VocabularyBuilder:  # noqa: D101
         return False
 
 
-class OlympicSpymaster(Spymaster):  # noqa: D101
-    def __init__(  # noqa: ANN204, D107, PLR0913, PLR0917
+class OlympicSpymaster(Spymaster):
+    def __init__(  # noqa: ANN204, PLR0913, PLR0917
         self,
         name: str,
         model: KeyedVectors = None,  # ty: ignore[invalid-parameter-default]
-        model_adapter: Optional[ModelFormatAdapter] = None,  # noqa: UP045
+        model_adapter: ModelFormatAdapter | None = None,
         gradual_distances_filter_active: bool = True,  # noqa: FBT001, FBT002
         alpha: float = 4,
         delta: float = 0.1,
@@ -231,18 +231,18 @@ class OlympicSpymaster(Spymaster):  # noqa: D101
         self.alpha = alpha
         self.delta = delta
         self.most_common_ratio = most_common_ratio
-        self.board_words: List[str] = []  # noqa: UP006
+        self.board_words: list[str] = []
         self.board_heuristic: HeuristicsTensor = np.array([])
-        self.vocabulary: List[str] = []  # noqa: UP006
+        self.vocabulary: list[str] = []
 
-    def on_game_start(self, board: Board):  # noqa: ANN201, D102
+    def on_game_start(self, board: Board):  # noqa: ANN201
         self.model = load_language(language=board.language)  # type: ignore  # noqa: PGH003
         self.opponent_card_color = self.team.opponent.as_card_color  # type: ignore  # noqa: PGH003
         self.board_words = [self.model_format(card.word) for card in board]
         self.board_heuristic = np.array([[0.25] * 4] * board.size)
         self.vocabulary = self.build_vocabulary()
 
-    def give_clue(self, game_state: SpymasterState, thresholds_filter_active: bool = True) -> Clue:  # noqa: D102, FBT001, FBT002
+    def give_clue(self, game_state: SpymasterState, thresholds_filter_active: bool = True) -> Clue:  # noqa: FBT001, FBT002
         proposal_generator = ComplexProposalsGenerator(
             model=self.model,
             model_adapter=self.model_adapter,
@@ -271,7 +271,7 @@ class OlympicSpymaster(Spymaster):  # noqa: D101
             log.info("Trying without thresholds filtering.")
             return self.give_clue(game_state=game_state, thresholds_filter_active=False)
 
-    def on_clue_given(self, given_clue: GivenClue):  # noqa: ANN201, D102
+    def on_clue_given(self, given_clue: GivenClue):  # noqa: ANN201
         try:
             heuristic_calculator = HeuristicsCalculator(
                 model=self.model,
@@ -290,7 +290,7 @@ class OlympicSpymaster(Spymaster):  # noqa: D101
             log.warning(f"Clue {given_clue.word} not found in model, error: {e}")  # noqa: G004
 
     @classmethod
-    def pick_best_proposal(cls, proposals: List[OlympicProposal]) -> OlympicProposal:  # noqa: D102, UP006
+    def pick_best_proposal(cls, proposals: list[OlympicProposal]) -> OlympicProposal:
         log.debug(f"Got {len(proposals)} proposals.")  # noqa: G004
         if len(proposals) == 0:
             raise NoProposalsFound()  # noqa: RSE102
@@ -302,10 +302,10 @@ class OlympicSpymaster(Spymaster):  # noqa: D101
         log.debug(f"Picked proposal: {best_proposal.detailed_string}")  # noqa: G004
         return best_proposal
 
-    def model_format(self, word: str) -> str:  # noqa: D102
+    def model_format(self, word: str) -> str:
         return self.model_adapter.to_model_format(word)
 
-    def build_vocabulary(self) -> List[str]:  # noqa: D102, UP006
+    def build_vocabulary(self) -> list[str]:
         vocabulary_builder = VocabularyBuilder(
             model=self.model, most_common_ratio=self.most_common_ratio, filter_expressions=self.board_words
         )

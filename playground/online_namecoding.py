@@ -1,4 +1,4 @@
-import logging  # noqa: CPY001, D100
+import logging
 import os
 
 from codenames.game.exceptions import QuitGame  # ty: ignore[import-not-found]
@@ -35,16 +35,16 @@ namecoding_language = NamecodingLanguage.HEBREW if model_id.language == "hebrew"
 adapter = HEBREW_SUFFIX_ADAPTER if model_id.language == "hebrew" and model_id.is_stemmed else DEFAULT_MODEL_ADAPTER
 
 
-def run_online():  # noqa: ANN201, D103
+def run_online():  # noqa: ANN201
     log.info("Running online game...")
     online_manager = None
     try:
         # blue_spymaster = GPTSpymaster(name="Einstein", api_key=GPT_API_KEY)
-        blue_spymaster = NaiveSpymaster("Einstein", model_identifier=model_id, model_adapter=adapter)  # noqa: PGH004
-        red_spymaster = NaiveSpymaster(name="Yoda", model_identifier=model_id, model_adapter=adapter)  # noqa: PGH004
-        blue_operative = NaiveOperative(name="Newton", model_identifier=model_id, model_adapter=adapter)  # noqa: PGH004
+        blue_spymaster = NaiveSpymaster("Einstein", model_identifier=model_id, model_adapter=adapter)
+        red_spymaster = NaiveSpymaster(name="Yoda", model_identifier=model_id, model_adapter=adapter)
+        blue_operative = NaiveOperative(name="Newton", model_identifier=model_id, model_adapter=adapter)
         # red_operative = GPTOperative(name="Anakin", api_key=GPT_API_KEY)
-        red_operative = NaiveOperative(name="Anakin", model_identifier=model_id, model_adapter=adapter)  # noqa: PGH004
+        red_operative = NaiveOperative(name="Anakin", model_identifier=model_id, model_adapter=adapter)
         online_manager = NamecodingGameRunner(
             blue_spymaster, red_spymaster, blue_operative, red_operative, show_host=True
         )
@@ -52,7 +52,7 @@ def run_online():  # noqa: ANN201, D103
         online_manager.auto_start(language=namecoding_language, clock=False)
     except QuitGame:
         log.info("Game quit")
-    except:  # noqa: E722, PGH004
+    except:  # noqa: E722
         log.exception("Error occurred")
     finally:
         print_results(online_manager.game_runner)  # ty: ignore[missing-union-attribute]

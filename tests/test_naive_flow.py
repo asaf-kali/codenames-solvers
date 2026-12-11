@@ -1,4 +1,4 @@
-from unittest import mock  # noqa: CPY001, D100
+from unittest import mock
 
 import pandas as pd
 import pytest
@@ -21,7 +21,7 @@ from tests.resources.words import ALL_WORDS
 VECTORS_FILE_NAME = get_resource_path("small_model.csv")
 
 
-def mock_load_word2vec_format(*args, **kwargs):  # noqa: ANN002, ANN003, ANN201, ARG001, D103
+def mock_load_word2vec_format(*args, **kwargs):  # noqa: ANN002, ANN003, ANN201, ARG001
     vectors = pd.read_csv(VECTORS_FILE_NAME, header=None)
     model = KeyedVectors(vector_size=50)
     model[ALL_WORDS] = vectors.values  # noqa: PD011
@@ -30,7 +30,7 @@ def mock_load_word2vec_format(*args, **kwargs):  # noqa: ANN002, ANN003, ANN201,
 
 @pytest.mark.slow
 @mock.patch("gensim.models.KeyedVectors.load", new=mock_load_word2vec_format)
-def test_complete_naive_flow_classic(classic_board: ClassicBoard):  # noqa: ANN201, D103
+def test_complete_naive_flow_classic(classic_board: ClassicBoard):  # noqa: ANN201
     blue_spymaster = NaiveSpymaster("Leonardo", team=ClassicTeam.BLUE)
     blue_operative = NaiveOperative("Bard", team=ClassicTeam.BLUE)
     red_spymaster = NaiveSpymaster("Adam", team=ClassicTeam.RED)
@@ -45,7 +45,7 @@ def test_complete_naive_flow_classic(classic_board: ClassicBoard):  # noqa: ANN2
 
 @pytest.mark.slow
 @mock.patch("gensim.models.KeyedVectors.load", new=mock_load_word2vec_format)
-def test_complete_naive_flow_duet(duet_board_small: DuetBoard, duet_board_small_dual: DuetBoard):  # noqa: ANN201, D103
+def test_complete_naive_flow_duet(duet_board_small: DuetBoard, duet_board_small_dual: DuetBoard):  # noqa: ANN201
     spymaster = NaiveSpymaster(name="", team=DuetTeam.MAIN)
     operative = NaiveOperative(name="", team=DuetTeam.MAIN)
     player_a = UnifiedDuetPlayer(name="Alice", spymaster=spymaster, operative=operative)

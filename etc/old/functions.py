@@ -1,4 +1,4 @@
-from typing import List, Union  # noqa: CPY001, D100, UP035
+from typing import Union
 
 import numpy as np
 from words import WORD_VECTORS, WORDS  # ty: ignore[import-not-found]
@@ -6,7 +6,7 @@ from words import WORD_VECTORS, WORDS  # ty: ignore[import-not-found]
 FORBIDDEN_WORDS = {"ה", "</s>"}
 
 
-def find_word_indices(word: str) -> List[int]:  # noqa: D103, UP006
+def find_word_indices(word: str) -> list[int]:
     indices = []
     for i, other in enumerate(WORDS):
         if word in other:
@@ -14,11 +14,11 @@ def find_word_indices(word: str) -> List[int]:  # noqa: D103, UP006
     return indices
 
 
-def find_word_index(word: str) -> int:  # noqa: D103
+def find_word_index(word: str) -> int:
     return find_word_indices(word)[0]
 
 
-def n_closest_words(word: Union[str, np.ndarray], n: int = 10) -> List[str]:  # noqa: D103, UP006, UP007
+def n_closest_words(word: Union[str, np.ndarray], n: int = 10) -> list[str]:  # noqa: UP007
     if isinstance(word, str):
         word_index = find_word_index(word)
         word_vector = WORD_VECTORS[word_index, :]
@@ -31,6 +31,6 @@ def n_closest_words(word: Union[str, np.ndarray], n: int = 10) -> List[str]:  # 
     return close_words  # noqa: RET504
 
 
-def find_vector(word: str) -> np.ndarray:  # noqa: D103
+def find_vector(word: str) -> np.ndarray:
     word_index = find_word_index(word)
     return WORD_VECTORS[word_index]

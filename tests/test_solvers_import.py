@@ -1,4 +1,4 @@
-def test_all_solvers_can_be_imported():  # noqa: ANN201, CPY001, D100, D103
+def test_all_solvers_can_be_imported():  # noqa: ANN201
     from codenames_solvers.cli.cli_players import (  # noqa: F401, PLC0415
         CLIOperative,
         CLISpymaster,

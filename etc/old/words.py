@@ -1,4 +1,4 @@
-import numpy as np  # noqa: CPY001, D100
+import numpy as np
 
 WORDS_NUMBER = 347222
 VECTOR_LENGTH = 100

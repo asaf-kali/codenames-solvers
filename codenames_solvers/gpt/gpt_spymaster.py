@@ -1,6 +1,5 @@
-import logging  # noqa: CPY001, D100
+import logging
 import random
-from typing import List, Optional  # noqa: UP035
 
 from codenames.classic.color import ClassicColor
 from codenames.classic.player import ClassicSpymaster
@@ -21,8 +20,8 @@ from codenames_solvers.gpt.gpt_player import (
 log = logging.getLogger(__name__)
 
 
-class GPTSpymaster(GPTPlayer, ClassicSpymaster):  # noqa: D101
-    def give_clue(self, game_state: ClassicSpymasterState) -> Clue:  # noqa: D102
+class GPTSpymaster(GPTPlayer, ClassicSpymaster):
+    def give_clue(self, game_state: ClassicSpymasterState) -> Clue:
         board_repr = self.build_board_repr(board=game_state.board)
         team = self.build_team_repr()
         moves = self.build_moves_repr(state=game_state)
@@ -94,17 +93,17 @@ class GPTSpymaster(GPTPlayer, ClassicSpymaster):  # noqa: D101
         return True
 
     @classmethod
-    def build_board_repr(cls, board: Board) -> str:  # noqa: D102
+    def build_board_repr(cls, board: Board) -> str:
         words = [f"'{card.word}' ({card.color})" for card in board.cards]
         joined = ", ".join(words)
         return f"Board cards: {joined}."
 
     @classmethod
-    def build_disallowed_clues_repr(  # noqa: D102
+    def build_disallowed_clues_repr(
         cls,
         board: Board,
-        clues: List[GivenClue],  # noqa: UP006
-        extra: Optional[List[str]] = None,  # noqa: UP006, UP045
+        clues: list[GivenClue],
+        extra: list[str] | None = None,
     ) -> str:
         extra = extra or []
         words = [card.word for card in board.cards] + [clue.word for clue in clues] + extra
@@ -113,28 +112,28 @@ class GPTSpymaster(GPTPlayer, ClassicSpymaster):  # noqa: D101
         return f"The following expressions are NOT legal clues: {', '.join(words)}."
 
     @classmethod
-    def build_cards_to_avoid_repr(cls, board: Board, team: Team) -> str:  # noqa: D102
+    def build_cards_to_avoid_repr(cls, board: Board, team: Team) -> str:
         filter_card_color = team.as_card_color
         words = [card.word for card in board.unrevealed_cards if card.color != filter_card_color]
         return f"Avoid giving a clue that is related to any of these words: {', '.join(words)}."
 
     @classmethod
-    def build_assassin_repr(cls, board: Board) -> str:  # noqa: D102
+    def build_assassin_repr(cls, board: Board) -> str:
         words = [card.word for card in board.unrevealed_cards if card.color == ClassicColor.ASSASSIN]
         return f"The assassin word is: {', '.join(words)}, avoid clues suggesting this word as much as possible."
 
     @classmethod
-    def build_clueed_words(cls, board: Board, team: Team) -> str:  # noqa: D102
+    def build_clueed_words(cls, board: Board, team: Team) -> str:
         words = [card.word for card in board.unrevealed_cards_for_color(team.as_card_color)]
         return f"You are looking for a clue for this word group: {', '.join(words)}."
 
     @classmethod
-    def parse_clue(cls, completion_result: dict) -> Clue:  # noqa: D102
+    def parse_clue(cls, completion_result: dict) -> Clue:
         data = extract_data_from_response(completion_result=completion_result)
         extra = data.get("extra")
         word_raw: str = data["word"]
         word = cls._parse_word(word_raw).lower()
-        referred_cards_raw: List[str] = data["referred_cards"] or []  # noqa: UP006
+        referred_cards_raw: list[str] = data["referred_cards"] or []
         referred_cards = [word.lower() for word in referred_cards_raw]
         clue = Clue(word=word, card_amount=len(referred_cards), for_words=tuple(referred_cards))
         log.info(f"Parsed clue: {clue}. Extra: {extra}")  # noqa: G004

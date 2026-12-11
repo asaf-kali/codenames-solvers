@@ -1,5 +1,5 @@
-import logging  # noqa: CPY001, D100
-from typing import Callable, List, Optional  # noqa: UP035
+import logging
+from typing import Callable  # noqa: UP035
 from uuid import uuid4
 
 import numpy as np
@@ -27,14 +27,14 @@ from codenames_solvers.naive.proposal_generator import (
 log = logging.getLogger(__name__)
 
 
-class NoProposalsFound(Exception):  # noqa: D101, N818
+class NoProposalsFound(Exception):  # noqa: N818
     pass
 
 
 def default_proposal_grade_calculator(proposal: Proposal) -> float:
     """
     High grade is good.
-    """  # noqa: D200
+    """
     grade = (
         1.6 * len(proposal.word_group)
         + 1.8 * proposal.clue_word_frequency
@@ -46,15 +46,15 @@ def default_proposal_grade_calculator(proposal: Proposal) -> float:
     return float(np.nan_to_num(grade, nan=-100))
 
 
-class NaiveSpymaster[C: CardColor, T: Team, S: SpymasterState](NaivePlayer[C, T], Spymaster[C, T, S]):  # noqa: D101
-    def __init__(  # noqa: ANN204, D107, PLR0913, PLR0917
+class NaiveSpymaster[C: CardColor, T: Team, S: SpymasterState](NaivePlayer[C, T], Spymaster[C, T, S]):
+    def __init__(  # noqa: ANN204, PLR0913, PLR0917
         self,
         name: str,
         team: T,
-        model: Optional[KeyedVectors] = None,  # noqa: UP045
-        model_identifier: Optional[ModelIdentifier] = None,  # noqa: UP045
-        proposals_thresholds: Optional[ProposalThresholds] = None,  # noqa: UP045
-        model_adapter: Optional[ModelFormatAdapter] = None,  # noqa: UP045
+        model: KeyedVectors | None = None,
+        model_identifier: ModelIdentifier | None = None,
+        proposals_thresholds: ProposalThresholds | None = None,
+        model_adapter: ModelFormatAdapter | None = None,
         max_group_size: int = 4,
         gradual_distances_filter_active: bool = True,  # noqa: FBT001, FBT002
         proposal_grade_calculator: Callable[[Proposal], float] = default_proposal_grade_calculator,
@@ -72,7 +72,7 @@ class NaiveSpymaster[C: CardColor, T: Team, S: SpymasterState](NaivePlayer[C, T]
         self.proposal_grade_calculator = proposal_grade_calculator
 
     @classmethod
-    def pick_best_proposal(cls, proposals: List[Proposal]) -> Proposal:  # noqa: D102, UP006
+    def pick_best_proposal(cls, proposals: list[Proposal]) -> Proposal:
         log.debug(f"Got {len(proposals)} proposals.")  # noqa: G004
         if len(proposals) == 0:
             raise NoProposalsFound()  # noqa: RSE102
@@ -84,7 +84,7 @@ class NaiveSpymaster[C: CardColor, T: Team, S: SpymasterState](NaivePlayer[C, T]
         log.debug("Picked proposal", extra=best_proposal.model_dump())
         return best_proposal
 
-    def give_clue(self, game_state: S, thresholds_filter_active: bool = True, similarities_top_n: int = 10) -> Clue:  # noqa: D102, FBT001, FBT002
+    def give_clue(self, game_state: S, thresholds_filter_active: bool = True, similarities_top_n: int = 10) -> Clue:  # noqa: FBT001, FBT002
         colors = _get_proposal_colors(game_state)
         proposal_generator = NaiveProposalsGenerator(
             model=self.model,

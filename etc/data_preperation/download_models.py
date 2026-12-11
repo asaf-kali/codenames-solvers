@@ -1,4 +1,4 @@
-# %% imports:  # noqa: CPY001, D100, INP001
+# %% imports:  # noqa: INP001
 import os
 from datetime import datetime
 
